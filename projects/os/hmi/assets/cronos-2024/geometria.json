@@ -1,0 +1,16 @@
+[
+  {
+    "file": "cronos-2024.blend",
+    "bytes": 3721446,
+    "objects": 275,
+    "vertices": 184161,
+    "triangles": 337895
+  },
+  {
+    "file": "cronos-2024-agl.glb",
+    "bytes": 4403752,
+    "objects": 275,
+    "vertices": 122203,
+    "triangles": 219470
+  }
+]

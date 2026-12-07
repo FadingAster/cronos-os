@@ -1,0 +1,29 @@
+[core]
+require-input=false
+idle-time=0
+modules=systemd-notify.so
+activate-by-default=false
+
+[shell]
+locking=false
+panel-position=none
+
+[quirks]
+flutter-embedder-quirk=true
+
+
+[shell-client-ext]
+command=/usr/lib/agl-compositor/agl-shell-grpc-server
+
+
+# A display is connected to HDMI-A-1 and needs to be rotated 90 degrees
+# to have a proper orientation of the homescreen.  For example, the 'eGalax'
+# display used in some instances.
+[output]
+name=HDMI-A-1
+transform=rotate-90
+
+[output]
+name=Virtual-1
+mode=1920x1080
+transform=rotate-90
