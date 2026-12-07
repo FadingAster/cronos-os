@@ -26,7 +26,7 @@ Cronos Hardware e Cronos Mobile são frentes de trabalho do OS, e não etapas ob
 
 ```text
 Cronos HMI (Qt Quick / QML / Qt Quick 3D)
-       ↕ IPC local (transporte a definir)
+       ↕ D-Bus local (Qt D-Bus/C++ ↔ zbus/Rust)
 Cronos Core (Rust; um executável modular)
        ↕ portas internas / adaptadores
 Serviços Linux/AGL (systemd, Wayland, áudio, Bluetooth, etc.)
@@ -54,7 +54,7 @@ A estrutura atual de diretórios é preservada. Não criar esqueletos de módulo
 
 ### Dados e comunicação
 
-Preservar o [contrato de leitura existente](../projects/os/README.md#contrato-de-leitura-do-protótipo): identificador, valor, unidade, origem, instante e disponibilidade. O cliente distingue dado indisponível, conexão perdida e valor obsoleto; não apresenta valor anterior como atual. Inicialmente apenas leitura. Separar um futuro caminho de comandos, com autenticação/autorização apropriada, validação e limites. A proposta inicial continua sendo JSON sobre socket Unix local com acesso restrito; D-Bus é alternativa. Transporte, enquadramento, versionamento, assinaturas de eventos e integração Qt–Rust serão definidos em etapa própria. Não usar FFI entre processos; uma ponte nativa na HMI é opcional, não requisito. KUKSA/VSS continua candidato, não dependência obrigatória.
+Preservar o [contrato de leitura existente](../projects/os/README.md#contrato-de-leitura-do-protótipo): identificador, valor, unidade, origem, instante e disponibilidade. O cliente distingue dado indisponível, conexão perdida e valor obsoleto; não apresenta valor anterior como atual. Inicialmente apenas leitura. Separar um futuro caminho de comandos, com autenticação/autorização apropriada, validação e limites. **Decisão de direção inicial — 07/12/2026 (aprovada pelo proprietário):** usar D-Bus para IPC local entre os dois processos, com Qt D-Bus e uma camada C++ mínima no lado HMI, e Rust com zbus no lado Core. Manter QML responsável pela apresentação e o Core pela lógica de negócio. Aproveitar o barramento, serviços e bibliotecas existentes; não construir um protocolo próprio, broker adicional ou camada CXX-Qt sem necessidade demonstrada. Socket Unix/JSON e CXX-Qt permanecem alternativas, não dependências iniciais. Definir o contrato tipado mínimo, versão de interface, permissões do barramento, notificações e recuperação de conexão conforme o primeiro caso de uso. Usar chamadas assíncronas na HMI. A escolha é de arquitetura, ainda não uma validação de compilação, desempenho ou compatibilidade com o perfil AGL. Não usar FFI entre processos. KUKSA/VSS continua candidato, não dependência obrigatória.
 
 ### Confiabilidade e recursos
 
@@ -66,11 +66,11 @@ Preservar o [contrato de leitura existente](../projects/os/README.md#contrato-de
 
 ### Primeira entrega verificável
 
-Manter o marco existente: leitura real de /proc/uptime no Core, disponibilizada via IPC à primeira tela Qt. Testar fonte indisponível, serviço interrompido e reconexão. Em seguida empacotar ambos na imagem AGL para VM, antes de hardware físico. A demo Flutter e seus testes permanecem evidência histórica válida, não requisito da nova HMI.
+Manter o marco existente: leitura real de /proc/uptime no Core, disponibilizada via D-Bus à primeira tela Qt, com cliente Qt D-Bus/C++ mínimo e serviço Rust/zbus. Testar fonte indisponível, serviço interrompido e reconexão. Em seguida empacotar ambos na imagem AGL para VM, antes de hardware físico. A demo Flutter e seus testes permanecem evidência histórica válida, não requisito da nova HMI.
 
 ### Decisões pendentes
 
-Versão e perfil Qt/AGL, licenciamento do Qt Quick 3D, protocolo IPC, tecnologia de bridge Qt–Rust se necessária, hardware e proteção elétrica/CAN, metas de recursos e boot, KUKSA/VSS e API Mobile. Não promover alternativas a requisitos sem aprovação.
+Versão e perfil Qt/AGL, licenciamento do Qt Quick 3D, contrato D-Bus, configuração e permissões do barramento, versões compatíveis de Qt D-Bus/zbus, hardware e proteção elétrica/CAN, metas de recursos e boot, KUKSA/VSS e API Mobile. Não promover alternativas a requisitos sem aprovação.
 
 ## 4. Retrofits e limites de escopo
 
