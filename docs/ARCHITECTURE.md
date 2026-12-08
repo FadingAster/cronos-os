@@ -64,9 +64,15 @@ Preservar o [contrato de leitura existente](../projects/os/README.md#contrato-de
 - Preservar comandos físicos e sistemas essenciais originais, inclusive desembaçamento, avisos e condução. O objetivo é que a central possa falhar ou ser desconectada sem afetar funções essenciais, mas isso ainda exige validação elétrica e veicular. CAN inicial somente passivo verificado; avaliar proteção independente, alimentação, falhas elétricas e isolamento antes de qualquer atuação. Ver [SAFETY.md](SAFETY.md).
 - Carregar recursos 3D e telas pesadas conforme necessidade e medir RAM, GPU, CPU, boot e estabilidade no alvo. Não presumir que Qt consome menos RAM que Flutter.
 
-### Primeira entrega verificável
+### Sequência de desenvolvimento revisada — 07/12/2026
 
-Manter o marco existente: leitura real de /proc/uptime no Core, disponibilizada via D-Bus à primeira tela Qt, com cliente Qt D-Bus/C++ mínimo e serviço Rust/zbus. Testar fonte indisponível, serviço interrompido e reconexão. Em seguida empacotar ambos na imagem AGL para VM, antes de hardware físico. A demo Flutter e seus testes permanecem evidência histórica válida, não requisito da nova HMI.
+**Aprovado:** planejar as telas e seus conteúdos antes de implementar; em seguida prototipar HMI com dados simulados e definir contratos conforme os casos de uso, desenvolver Core por necessidade e integrar progressivamente. Validar riscos técnicos de Qt/AGL e IPC cedo na implementação, sem repetir ensaios comprovados nem bloquear o planejamento visual. Ver [especificação HMI](../projects/os/hmi/DESIGN.md) e [roadmap vigente](ROADMAP.md).
+
+**Navegação:** MapLibre foi escolhido como motor de renderização de mapas da HMI. Não é motor de rotas nem fonte de trânsito. OpenStreetMap e Valhalla são candidatos; dados/tiles, geocodificação, rotas, tráfego, licenças, integração Qt/AGL e desempenho ainda a validar. Waze e Google Maps são possibilidades externas, não dependências aprovadas.
+
+### Marco técnico de integração (não é a próxima etapa de planejamento)
+
+Preservar o marco técnico existente para a fase de implementação: leitura real de /proc/uptime no Core, disponibilizada via D-Bus à primeira tela Qt, com cliente Qt D-Bus/C++ mínimo e serviço Rust/zbus. Testar fonte indisponível, serviço interrompido e reconexão. Empacotar ambos na imagem AGL para VM quando chegar a fase de integração e empacotamento, antes de hardware físico. A demo Flutter e seus testes permanecem evidência histórica válida, não requisito da nova HMI.
 
 ### Decisões pendentes
 
