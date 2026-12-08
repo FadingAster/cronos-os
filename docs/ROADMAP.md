@@ -81,6 +81,18 @@ A avaliação técnica de Qt/AGL, MapLibre e licenças deve ocorrer cedo na fase
 
 O ensaio usou Qt 6.4.2 em desktop. Os critérios de saída do 0.3 continuam abertos para o Qt 6.12 e para o alvo. O próximo ensaio técnico sugerido é repetir o teste com Qt 6.12. À época, a ordem 1 e 2 da tabela acima não mudou; a prioridade vigente de 09/12 substitui essa sequência.
 
+**Marco 0.1 iniciado (08/12/2026).** O proprietário pediu para começar o software do Cronos OS. A entrega segue a [lista do 0.1](#próxima-entrega-01--uma-fatia-vertical-mínima):
+
+| Passo | Situação |
+|---|---|
+| 1. Ferramentas | Qt 6.4.2, CMake 3.28.3, Rust 1.75 e D-Bus 1.14.10 no WSL. O zbus 4.0.1 compila com dependências travadas |
+| 2. Interface D-Bus | `org.cronos.System1.ReadUptime`, com nomes provisórios. Ver [OS-CORE-02](../projects/os/core/README.md) |
+| 3. Serviço permanente | Feito, com a mesma leitura de `/proc/uptime` |
+| 4. Aplicação Qt | Cliente assíncrono e tela de teste, que não é a Home. Ver [OS-HMI-01](../projects/os/hmi/app/README.md) |
+| 5. Testes | Leitura válida, fonte indisponível, Core ausente, Core encerrado, reconexão e Core travado: todos passaram no WSL |
+| 6. AGL | Pendente. Precisa de uma imagem AGL com Qt; a VM testada é a demo Flutter |
+| 7. Revisão | Pendente, a cargo do proprietário |
+
 ## Histórico — proposta de sequência anterior (não vigente como prioridade)
 
 ## Roadmap incremental do Cronos OS — proposta de 07/12/2026

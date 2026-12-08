@@ -1,5 +1,47 @@
 # Cronos Core
 
+## Serviço D-Bus do marco 0.1
+
+**OS-CORE-02 · 08/12/2026 · `cronos-core` 0.1.0.** Atributos:
+
+- Evidência **CONFIRMADO** no Ubuntu 24.04 do WSL2, num barramento de sessão isolado (`dbus-run-session`, D-Bus 1.14.10).
+- Trabalho **EM TESTE**: falta executar no AGL.
+- Escopo **APROVADO**, como parte do marco 0.1.
+
+O executável de leitura única virou um serviço permanente. A leitura de `/proc/uptime` e suas validações não mudaram. A saída JSON do OS-CORE-01 deu lugar à interface abaixo.
+
+| Item | Valor |
+|---|---|
+| Nome no barramento | `org.cronos.Core` (provisório, revisar antes do empacotamento) |
+| Objeto | `/org/cronos/Core/System` |
+| Interface | `org.cronos.System1` (o 1 é a versão da interface) |
+| Método | `ReadUptime() → (s id, s status, d value, s unit, s source, x observed_at_unix_ms)` |
+
+- **Campos da resposta:** são os do [contrato de leitura](../README.md#contrato-de-leitura-do-protótipo).
+  - `status` é `available` ou `unavailable`.
+  - `value` só vale com `available`. Com `unavailable`, `value` e `observed_at_unix_ms` vêm em 0.
+- **Uso:** `cronos-core [fonte]`. A fonte padrão é `/proc/uptime`; outro arquivo serve para testar a fonte indisponível. O serviço usa o barramento de sessão. O barramento e as permissões de produção ficam para o empacotamento.
+- **Dependências:**
+  - zbus 4.0.1, licença MIT, exige Rust 1.75 ou mais novo.
+  - O cargo 1.75 do Ubuntu não escolhe versões pela versão mínima do Rust. Por isso, 10 dependências estão travadas em versões anteriores no `Cargo.lock`. Não rodar `cargo update` sem recompilar com o Rust 1.75.
+  - As 95 crates usadas no Linux têm licenças MIT, Apache-2.0, BSD-2-Clause, Unlicense ou Unicode-3.0.
+- **Resultados:**
+  - `cargo test`: 2 testes da leitura passam. O conteúdo válido é lido, e conteúdo vazio, texto, negativo, NaN e infinito são recusados.
+  - `dbus-send`: o serviço respondeu 45.772,8 s, com `/proc/uptime` em 45.772,81 s logo depois.
+  - Com uma fonte inexistente, a resposta veio `unavailable`.
+  - Uma segunda instância sai com `NameTaken` e código 1.
+  - Os testes com a HMI estão em [OS-HMI-01](../hmi/app/README.md).
+- **Arquivos:**
+  - executável release de 16,4 MB, sem strip;
+  - SHA-256 de `src/main.rs`: `c3ea890a…`;
+  - SHA-256 de `Cargo.lock`: `678f8485…`.
+- **Limitações:**
+  - Não rodou no AGL.
+  - A HMI consulta o valor a cada 1 s, sem sinais D-Bus.
+  - Não há política de barramento definida.
+
+**Reproduzir.** Rodar [`../testar-0.1.sh`](../testar-0.1.sh) no WSL. O script compila o Core e a HMI fora do repositório e roda todos os testes.
+
 ## Primeira execução no AGL
 
 **OS-CORE-01 · 05/12/2026 · `cronos-core` 0.1.0.** Evidência **CONFIRMADO**, trabalho **VALIDADO** para a execução em VM e decisão de escopo **SUGERIDO** para essa leitura no protótipo. Ambiente de compilação Ubuntu 24.04 no WSL2. Ambiente de execução AGL Vimba 22.0.1, `qemux86-64`, kernel `6.18.52-yocto-standard`, QEMU com a imagem em snapshot, disco auxiliar somente leitura e rede desativada.
