@@ -61,6 +61,8 @@ O carro é o corpo, a serpente é a consciência, a plataforma é o repouso. Na 
 
 O Master 3D está em desenvolvimento separado pelo Codex. Ativos Blender/GLB preliminares já existentes devem ser preservados; não reiniciar modelagem. Carro provisório nas prévias. Materiais, pivôs, peças animáveis, fidelidade, iluminação, desempenho e compatibilidade Qt Quick 3D ainda a validar.
 
+**Estado em 08/12/2026.** O mestre oficial é o v5 r38. O ensaio [OS-HMI-Q3D-01](ensaios/quick3d-mestre/README.md) verificou no Qt 6.4.2 a importação, a hierarquia e os pivôs, e encontrou a correção de cor necessária. A iluminação da cena central, o desempenho no alvo e o Qt 6.12 seguem a validar.
+
 ## Parking Assist — design aprovado anteriormente
 
 Carro em vista superior fixa durante a manobra, seis faixas curvas contínuas em leque atrás do veículo, quatro sensores físicos (lateral E/D e central E/D). Sem quatro cartões nem cenários/obstáculos inventados. Cor/intensidade localizada por leitura; seis níveis (1 distante, 6 próximo), mais ausência de detecção; mapeamento real não validado. Política de alertas adicionais laterais nos níveis 5–6 e centrais em 1–6 é proposta sujeita a teste, não altera a geometria nem suprime avisos originais. Sem câmera falsa: veículo não possui câmera de ré conforme proprietário. Abrir ao engatar ré sem esperar animação, retornar à tela anterior ao desengatar. Falha/timeout explicitamente diferente de ausência de obstáculo. Distâncias em cm somente com fonte validada; preservar avisos originais e independência. Linhas dinâmicas e câmera futura condicionadas a hardware, sinais e calibração. Não atuar na rede CAN durante prototipagem.

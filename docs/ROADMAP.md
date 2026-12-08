@@ -15,6 +15,14 @@
 
 A avaliação técnica de Qt/AGL, MapLibre e licenças deve ocorrer cedo na fase de implementação; não é pré-requisito para continuar o planejamento visual. Hardware, Master 3D e demais frentes podem avançar independentemente. Sem datas/release prometidos. Não declarar a HMI implementada com base em mockups.
 
+**Ensaio adiantado do marco 0.3 (08/12/2026).** Com o mestre v5 r38 declarado oficial, o proprietário escolheu ensaiar o GLB no Qt Quick 3D antes dos demais passos. O resultado está em [OS-HMI-Q3D-01](../projects/os/hmi/ensaios/quick3d-mestre/README.md):
+
+- a importação funciona, com hierarquia e pivôs corretos;
+- as cores precisam de conversão de linear para sRGB;
+- a imagem AGL precisará de `qtquick3d`.
+
+O ensaio usou Qt 6.4.2 em desktop. Os critérios de saída do 0.3 continuam abertos para o Qt 6.12 e para o alvo. O próximo ensaio técnico sugerido é repetir o teste com Qt 6.12. A ordem 1 e 2 desta tabela não mudou.
+
 ## Histórico — proposta de sequência anterior (não vigente como prioridade)
 
 ## Roadmap incremental do Cronos OS — proposta de 07/12/2026

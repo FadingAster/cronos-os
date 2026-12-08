@@ -4,6 +4,15 @@
 
 HMI embarcada em Qt Quick/QML e Qt Quick 3D, com Qt D-Bus e C++ mínimo; Core Rust separado usando zbus. MapLibre aprovado para renderização de mapas; compatibilidade, fontes e rotas a validar. [Especificação visual e decisões](DESIGN.md) registra a Home, Parking Assist, tema e backlog. Planejar interfaces primeiro, prototipar com simulação depois. Não implementar sem autorização. Uconnect original será retirada e guardada; preservar funções originais e comandos físicos.
 
+**OS-HMI-Q3D-01 · 08/12/2026 · Mestre oficial no Qt Quick 3D.** O GLB do mestre v5 r38 foi convertido pelo `balsam` e renderizado no Qt 6.4.2, no WSL. Resultados:
+
+- hierarquia e pivôs das rodas preservados;
+- clearcoat convertido;
+- as cores escurecem sem uma conversão de linear para sRGB;
+- as manchas nas portas também aparecem no Blender sob a mesma luz.
+
+O ensaio inclui método, capturas, medições indicativas e pendências. [Ensaio do mestre no Qt Quick 3D](ensaios/quick3d-mestre/README.md)
+
 As seções antigas abaixo são histórico de pesquisa e preservação. A escolha Flutter/embedders foi substituída; as provas de conceito, fontes e critérios de segurança continuam relevantes. Não interpretar funcionalidades candidatas como aprovadas.
 
 #### 3.4.2. Cronos HMI — interface Flutter

@@ -1,0 +1,19 @@
+{
+    "api_grafica": 3,
+    "giro_5s": {
+        "max_ms": 45.608995,
+        "media_ms": 25.311283106280197,
+        "mediana_ms": 25.375234,
+        "p95_ms": 28.459372,
+        "quadros": 207
+    },
+    "janela": [
+        1280,
+        720
+    ],
+    "primeiro_quadro_ms": 3020,
+    "rss_apos_capturas_mib": 283.63671875,
+    "rss_final_mib": 283.70703125,
+    "rss_inicial_mib": 30.046875,
+    "setSource_ms": 119
+}

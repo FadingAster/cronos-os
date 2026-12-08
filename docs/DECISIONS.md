@@ -8,6 +8,26 @@
 - **APROVADO / planejamento:** Orbital Soft, tema Orbital Violet; Home com posições fixas e cinco widgets personalizáveis. Autonomia C, temperaturas A, sistema elétrico C, consumo B, viagem B, miniplayer A modificado com arte circular, mapa B, plataforma A, barra superior A, barra inferior A. Especificação, restrições, pendências e referência recuperada em [DESIGN.md](../projects/os/hmi/DESIGN.md).
 - **APROVADO / conceito:** Parking Assist, narrativa carro/serpente/plataforma; manter detalhes pendentes como pendentes. Não promover protótipos visuais a implementação, nem afirmar resultados de testes não realizados.
 
+## Decisões de 08/12/2026: mestre 3D oficial e ensaio no Qt Quick 3D
+
+- **Mestre do Cronos (APROVADO):** o proprietário declarou o mestre v5 revisão 38 o modelo oficial do Cronos 2024 para o Cronos OS até a próxima atualização. Arquivos, fora do Git:
+  - `tools/blender/cronos-v5-lisura-lateral/revisao/cronos-2024.blend`, SHA-256 `5b3e1327…`;
+  - `cronos-2024-agl.glb`, SHA-256 `e49019bc…`.
+
+  O registro completo está no `DECISIONS.md` da cópia local da `main`, ainda não commitado. A promoção para `projects/os/hmi/assets/cronos-2024/` cabe ao Codex.
+- **Próximo passo do Cronos OS (APROVADO):** o proprietário escolheu ensaiar o mestre r38 no Qt Quick 3D. As alternativas apresentadas eram:
+  - o ensaio, que foi o recomendado;
+  - o marco 0.1 (Core zbus e Home Qt com uptime);
+  - continuar o planejamento das telas.
+
+  A escolha autorizou instalar no WSL o Qt 6.4.2 e o CMake pelo apt. O resultado está em [OS-HMI-Q3D-01](../projects/os/hmi/ensaios/quick3d-mestre/README.md). A ordem de planejamento do roadmap não mudou.
+- **Pendente: tratamento da cor no caminho GLB → QML (NÃO DECIDIDA).** O balsam do Qt 6.4.2 grava em hex as cores lineares do glTF, e o Qt as lê como sRGB. Com isso, todos os materiais escurecem. Alternativas:
+  - (a) converter no gerador (`--corrigir-cor`);
+  - (b) verificar primeiro o balsam do Qt 6.12 do AGL e só corrigir se o erro continuar;
+  - (c) ajustar as cores à mão nos materiais da HMI.
+
+  Recomendação: (b), usando (a) nos protótipos até lá.
+
 O restante deste documento é histórico. Decisões conflitantes de Flutter na HMI e reaproveitamento Uconnect foram superadas; testes e fontes continuam válidos no escopo original.
 
 ## 12. Registro das decisões e limitações desta revisão
