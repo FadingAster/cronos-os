@@ -85,3 +85,116 @@ A [seleção de componentes proposta](../projects/os/README.md#componentes-do-ag
 ## Prioridade de implementação do Cronos OS em 05/12/2026
 
 O proprietário priorizou criar e compilar os componentes próprios do Cronos OS. O teste de música por Bluetooth fica como opcional e será retomado quando houver um caso concreto de uso. O primeiro incremento é ler o tempo de atividade do Linux no Cronos Core para preparar a integração com a HMI. [Cronos Core](../projects/os/core/README.md)
+
+## Reconstrução do modelo 3D do Cronos em 07/12/2026
+
+- **Decisão do proprietário:** refazer todo o modelo 3D do Cronos 2024, porque a versão atual não tem o nível de detalhe exigido para o modelo mestre do projeto. A versão procedural fica arquivada só como documentação em `tools/blender/cronos-v5-procedural-final`, uma pasta local fora do Git, com script, `.blend`, GLB, renders, logs e hashes.
+- **Diagnóstico que motivou a decisão:** closes feitos pelo MCP do Blender mostraram que o problema está na forma de construção, não na falta de peças. A carroceria é amostrada a partir de funções, e as superfícies ajustadas por Delaunay deixam ondulações nas portas. As fronteiras dos vidros ficam serrilhadas, com rasgos brancos no teto e na coluna B. Retrovisores e maçanetas são elipsoides, e as juntas são linhas desenhadas sobre a superfície. [Registro da revisão OS-HMI-3D-09](../projects/os/hmi/assets/cronos-2024/README.md#os-hmi-3d-09--07122026--acervo-por-ângulo-colunas-e-vidros)
+- **Alternativas apresentadas:**
+  - Remodelar a carroceria em quads com subdivisão. Foi a recomendação e foi aprovada.
+  - Corrigir o modelo atual, o que seria rápido mas manteria a aparência procedural.
+  - Avaliar um modelo comercial com licença para uso embarcado. Nada seria comprado sem aprovação.
+- **Restrições mantidas:**
+  - Cotas da ficha do Drive 1.3 MT.
+  - Unidades em metros, frente em +Y e piso em Z = 0.
+  - Raiz `Cronos_2024`, pivôs das rodas no centro dos cubos e exportação para GLB da HMI.
+  - Conferência com o [acervo por ângulo](../projects/os/hmi/assets/cronos-2024/REFERENCIAS.md).
+  - Geração reproduzível por script. A validação será adaptada à nova estrutura, mantendo as verificações de cotas.
+
+## Volta à v5 como base do modelo 3D em 07/12/2026
+
+- **Decisão do proprietário:** seguir o plano recomendado. A v5 procedural volta a ser a base do modelo. A medição por câmera reconstruída, criada na v6, passa a corrigir a v5. A decisão de reconstrução acima fica preservada como histórico.
+- **Motivo:** no teste OS-HMI-3D-13, a carroceria da v6 ficou pior que a da v5 no mesmo ângulo e com a mesma luz. A causa está na construção: a malha única suavizada da v6 apaga ombro, cintura e a base dos vidros, que a v5 escreve nas fórmulas das superfícies.
+- **Alternativas consideradas:**
+  - Continuar a v6 pelos critérios de aceitação 1 a 4. O critério 1 seria usado como teste antes das etapas seguintes.
+  - Corrigir a v5 por medição e depois detalhá-la. Foi a recomendação e foi aprovada.
+- **Custo aceito:** a v5 é composta de muitas peças, e não de uma malha única de carroceria.
+- **Registro:** [OS-HMI-3D-14](../projects/os/hmi/assets/cronos-2024/README.md#os-hmi-3d-14--07122026--volta-à-v5-e-correção-do-perfil-por-medição).
+
+## Pendente: local da altura mínima do solo no modelo 3D (D-01), aberta em 08/12/2026
+
+- **Situação:** NÃO DECIDIDA. Aguarda o proprietário. O pedido P-17 só mexe no assoalho depois desta decisão.
+- **Contexto:** a ficha do Drive 1.3 MT dá 155 mm de altura mínima do solo (trava T-16). No modelo, esse ponto é a proteção inferior entre as portas (u 1,6 a 2,8). Na foto 826312, o fundo da cena aparece por baixo do carro nesse trecho. Pela câmera reconstruída, o assoalho ali fica a 0,22 m ou mais. Evidência: PROVÁVEL (uma foto e uma inferência geométrica). [Pedido P-17](../projects/os/hmi/assets/cronos-2024/PEDIDOS-REVISAO.md#p-17--soleira-mais-alta-e-vão-visível-sob-a-carroceria-prioridade-4)
+- **Alternativas:**
+  - (a) ponto mais baixo sob o motor, em u 0,55 a 1,25. Hipótese do revisor, não verificada.
+  - (b) outro ponto, indicado pelo proprietário.
+  - (c) manter o assoalho atual e aceitar a diferença na vista de perfil.
+- **Registro:** [OS-HMI-3D-35](../projects/os/hmi/assets/cronos-2024/README.md#os-hmi-3d-35--08122026--conferência-milimétrica-travas-e-fotos-de-conferência).
+
+## Experimento v7 do modelo 3D: blueprint e espelho em X, em 08/12/2026
+
+- **Pedido do proprietário:** testar outra forma de modelar o Cronos. A ideia é modelar só a metade X+, com Mirror em X e clipping ligado, usando um blueprint como referência ortográfica de frente, lado e topo, na escala das cotas oferecidas. As etapas são, em ordem: rodas e entre-eixos, silhueta lateral, topo, frente e detalhes. Ao fim de cada etapa, vêm os renders ortográficos e as diferenças em cm. Acima de 2 cm, o trabalho não avança.
+- **Organização:** o experimento fica em `projects/os/hmi/assets/cronos-2024/v7-blueprint/` e não altera `modelar.py`, os mestres nem os arquivos de entrega, que o AGENTS.md da pasta atribui ao Codex. Ele não substitui a decisão "Volta à v5" acima. É um teste paralelo.
+- **Decisão de método:** o blueprint não tem escala única. Largura e altura da vista frontal diferem 3,7% entre si. Cada eixo passou a usar a escala da sua cota: comprimento 4364, largura 1724 e altura 1516. As alternativas eram a escala única, com largura e altura 3,3 cm fora da ficha, e a escala tirada das rodas desenhadas, com o comprimento 4,4 cm curto. **Registro:** [V7-01](../projects/os/hmi/assets/cronos-2024/v7-blueprint/README.md#v7-01--08122026--blueprint-e-calibração).
+
+## Pendente: rodas do blueprint na etapa 1 do Cronos v7 (D-02), aberta em 08/12/2026
+
+- **Situação:** DECIDIDA em 08/12/2026. O proprietário escolheu a alternativa (a). Até essa escolha, a decisão estava NÃO DECIDIDA e a etapa 1, reprovada.
+- **Decisão:** as rodas seguem a ficha. Na etapa 1, os centros das rodas são conferidos contra as setas da cota de 2.521 mm. As bordas dos pneus desenhados e o entre-eixos medido pelos centros desenhados passam a ser itens informativos, marcados como erro do desenho. Nas etapas 2 a 5, a silhueta é comparada sem os contornos dos pneus, com a mesma tolerância de 2 cm.
+- **Contexto:** com as rodas da ficha (185/60 R15, com 603 mm, entre-eixos de 2.521 mm e bitolas de 1.463 e 1.500 mm), a borda traseira do pneu traseiro fica 3,1 cm à frente da desenhada. O desenho tem duas inconsistências internas:
+  - os centros dos pneus desenhados ficam a 2.547 mm, e não a 2.521 mm, como diz a cota do próprio desenho. O traseiro está 18,5 mm atrás da seta;
+  - o pneu desenhado tem cerca de 614 a 625 mm, mais que os 603 mm da ficha.
+  Evidência: CONFIRMADO na imagem, conferido nas linhas brutas e no ajuste de círculo com RMS de até 0,19 px. Nenhuma ancoragem com as rodas da ficha fica dentro de 2 cm.
+- **Alternativas:**
+  - (a) manter as rodas da ficha e conferir as rodas da etapa 1 pela cota de 2.521 mm e pelas setas do desenho, e não pelos pneus desenhados. A diferença de 3,1 cm fica registrada como erro do desenho. As etapas 2 a 5 seguem com a tolerância de 2 cm;
+  - (b) modelar as rodas como desenhadas, com cerca de 2.547 mm de entre-eixos e pneu de cerca de 620 mm, ficando 2,6 cm e 1,7 cm fora da ficha;
+  - (c) trocar de referência. O vetorial pago (US$ 25) é provavelmente o mesmo desenho em resolução maior e não resolveria a inconsistência. Fotos ortográficas do próprio carro resolveriam;
+  - (d) outra regra, indicada pelo proprietário.
+- **Registro:** [V7-02](../projects/os/hmi/assets/cronos-2024/v7-blueprint/README.md#v7-02--08122026--etapa-1-rodas-e-entre-eixos).
+
+## Pendente: zonas de material fora da vista de origem na etapa 5 do Cronos v7 (D-03), aberta em 08/12/2026
+
+- **Situação:** DECIDIDA em 08/12/2026. O proprietário escolheu a alternativa (a): corrigir o casco. Até essa escolha, a decisão estava NÃO DECIDIDA e a etapa 5, reprovada e parada.
+- **Decisão:** o casco recebe as linhas internas do desenho: cabine, base do para-brisa e da vigia, quina traseira. As zonas de material são conferidas em todas as vistas em que aparecem, com 2 cm, e as silhuetas das etapas 2 a 4 são conferidas de novo. Antes, os defeitos de construção são corrigidos e as linhas da cabine são medidas contra o casco atual.
+- **Contexto:** a etapa 5 tem caixas de roda, retrovisores, antena e sombreamento. Essa parte passou, com silhuetas e medidas até 1,97 cm. As zonas de material (vidros, faróis, lanternas e grade) vêm das linhas do blueprint e são projetadas na carroceria na direção da vista em que foram desenhadas. Nessa vista, para-brisa, farol e vigia ficam dentro de 0,6 cm. Grade, janelas e lanternas passam de 2 cm por defeitos de construção pequenos e corrigíveis, além da quina traseira descrita abaixo. Vistas de outra direção, as zonas erram de 7,9 a 17,6 cm no topo:
+  - as janelas ficam para fora, porque o casco não tem o estreitamento da cabine. Correção de 08/12/2026, pela medição de `medir_cabine.py`: a linha de cintura ficava em média 5,2 cm para fora (até 8,6 cm), e a borda de cima do vidro, em média 0,5 cm. O texto original dizia "cerca de 10 cm", estimativa pelo render do topo;
+  - o para-brisa e a vigia têm a base reta no plano, enquanto no desenho ela é curva;
+  - na quina traseira, a lanterna de uma vista passa até 7,1 cm da outra.
+
+  Evidência: CONFIRMADO nos renders de conferência. O casco das silhuetas é o maior sólido compatível com as três vistas e não tem a forma do carro entre elas. Até a etapa 4 isso não aparecia, porque só as silhuetas eram conferidas.
+- **Alternativas:**
+  - (a) **corrigir o casco** com as linhas internas do desenho: cabine, base do para-brisa e da vigia, quina traseira. As zonas seriam conferidas em todas as vistas em que aparecem, com 2 cm. O primeiro passo é só medir: extrair do topo as linhas da cabine e medir a distância do casco a elas. A carroceria muda, e as silhuetas das etapas 2 a 4 têm de ser conferidas de novo;
+  - (b) **conferir as zonas só na vista de origem.** As vistas cruzadas ficam como informação, com o erro registrado. A etapa é aprovada se os defeitos de construção ficarem em 2 cm. O modelo fica com a cabine cerca de 10 cm mais larga que o desenho, documentada;
+  - (c) **tirar as zonas da etapa 5.** A etapa 5 é aprovada com caixas de roda, retrovisores, antena e sombreamento. As zonas voltam depois de uma correção do casco;
+  - (d) outra regra, indicada pelo proprietário.
+- **Recomendação do Claude:** (a). A tolerância de 2 cm é o critério do experimento, e o erro da cabine aparece em qualquer vista que não seja ortográfica. Com (b), o critério passaria a valer só onde a zona é cópia do desenho. Os defeitos de construção são corrigidos em qualquer caso.
+- **Registro:** [V7-07](../projects/os/hmi/assets/cronos-2024/v7-blueprint/README.md#v7-07--08122026--etapa-5-detalhes) e [V7-08](../projects/os/hmi/assets/cronos-2024/v7-blueprint/README.md#v7-08--08122026--etapa-5-casco-corrigido-pela-d-03-a).
+- **Andamento em 08/12/2026:**
+  - cabine, para-brisa e vigia corrigidos no casco: as zonas de vidro passam em todas as vistas, e as silhuetas, com até 2,0 cm;
+  - faltam as quinas: lanternas, até 11,5 cm, e o farol visto de cima, até 35,6 cm;
+  - a zona do farol no topo entrou por pedido do proprietário durante a etapa.
+
+## Modelo do Cronos 2024 em uso: mestre v5 revisão 38, oficial para o Cronos OS, com o v7 pausado, em 08/12/2026
+
+- **Decisão do proprietário:** "vamos usar o master v5 r38" e, em seguida, "será usado como oficial pro cronos os até a próxima att". O mestre da v5 na revisão 38 é o modelo oficial do Cronos 2024 para o Cronos OS até a próxima atualização.
+- **Entregáveis da pasta ainda não promovidos** (conferido em 08/12/2026). `projects/os/hmi/assets/cronos-2024/` tem `modelar.py` igual ao gerador da r38, `12f5d580…`. O `SHA256SUMS.txt` ainda lista `0c7d7b79…` para ele. `cronos-2024.blend` (`d7ae6340…`) e `cronos-2024-agl.glb` (`728fd7d4…`) não são os arquivos da r38. A promoção cabe ao Codex, responsável pelo mestre e pelas entregas: copiar o mestre e o GLB da r38 para a pasta, rodar `validar.py`, atualizar `SHA256SUMS.txt` e registrar no README. Até lá, a referência oficial são os arquivos da r38 em `tools/blender/cronos-v5-lisura-lateral/revisao/`.
+- **Arquivos** (conferidos pelo SHA-256 em 08/12/2026, iguais aos da OS-HMI-3D-38 e da 39):
+  - `tools/blender/cronos-v5-lisura-lateral/revisao/cronos-2024.blend`, `5b3e1327c8ce13f070c1a066aecd57e82f1f58bca1bf23485da9d9cf553a33d9`;
+  - GLB `cronos-2024-agl.glb`, `e49019bcb07d65fa5d6dd738f2249cbcb4fb7af6b8d491ea4b582a7e7bb645c1`.
+- **v7:** o experimento por blueprint fica pausado em V7-08, com a etapa 5 reprovada só nas quinas. Não foi descartado. A retomada está no README do v7.
+- **O que não muda:** as pendências da v5 continuam como estavam (P-14, P-15 e P-20 em aberto) e o papel de cada agente também: o Codex edita `modelar.py` e o mestre, e o Claude revisa.
+- **Registro:** [OS-HMI-3D-40](../projects/os/hmi/assets/cronos-2024/README.md#os-hmi-3d-40--08122026--experimento-v7-blueprint-e-espelho-em-x) e [V7-08](../projects/os/hmi/assets/cronos-2024/v7-blueprint/README.md#v7-08--08122026--etapa-5-casco-corrigido-pela-d-03-a).
+
+## Plugins de agente no Cronos Project: ponytail adotado e ECC removido, em 08/12/2026
+
+- **Pedido do proprietário:** baixar o ECC e o ponytail e usá-los neste projeto. Depois, avaliar se algum dos dois vale a pena.
+- **Fontes:**
+  - ECC (`affaan-m/everything-claude-code`), plugin `ecc@ecc` 2.2.3, licença MIT, commit `4adeee6732a12d1540f49a4d50a38ce8c97f9a53`;
+  - ponytail (`DietrichGebert/ponytail`), plugin `ponytail@ponytail` 5.3.3, licença MIT, commit `ebd8654c2c627f721eb8f9c0d1bd4090a29f9e10`.
+  Os hooks dos dois foram lidos antes da instalação.
+- **Avaliação:**
+  - O ECC tem 328 habilidades, 99 comandos e 72 agentes, quase todos voltados a pilhas web (Django, Laravel, Spring, React e afins). Nenhum trata de Blender para modelagem, firmware, CAN ou automotivo. O agente `planner` é um roteiro genérico de plano. O custo fixo medido por `claude plugin details` é de cerca de 49.970 tokens por sessão. No perfil padrão:
+    - o GateGuard bloqueia a primeira edição de cada arquivo e os comandos de terminal;
+    - um hook registra todas as chamadas de ferramenta;
+    - o MCP do Chrome DevTools roda com `npx`, que baixa e executa um pacote npm, contra a regra 5 do AGENTS.md.
+  - O ponytail custa cerca de 640 tokens por sessão e tem 6 habilidades: modo de mudança mínima, revisão, auditoria, ledger de atalhos `shortcut:`, ajuda e placar. As regras coincidem com a regra 10 do AGENTS.md e com a exigência de justificar dependências. Ele preserva o que o usuário pediu, a segurança e "a calibração que o hardware real precisa". Os ganhos divulgados vêm do benchmark do autor e não foram conferidos aqui.
+- **Decisão do proprietário:** manter o ponytail e remover o ECC. Alternativas consideradas:
+  - manter os dois;
+  - manter o ECC com o perfil `minimal`, que ainda custa os mesmos tokens das habilidades;
+  - copiar partes do ECC sob a licença MIT.
+  Se uma habilidade específica do ECC for necessária no futuro (por exemplo, Kotlin ou Android), a ideia é instalar só ela.
+- **Mudanças de ambiente:**
+  - plugin `ponytail@ponytail` com escopo local, declarado em `.claude/settings.local.json`, que fica fora do Git. O ECC foi desinstalado, o marketplace `ecc` foi removido e o cache de 74 MB foi apagado;
+  - a pasta `tools/rea/node-v24.23.0-win-x64` (Node.js portátil já registrado em [FIRMWARE_TRIAGE](../projects/os/hardware/research/FIRMWARE_TRIAGE.md)) foi acrescentada ao fim do `Path` do usuário do Windows, porque os hooks do ponytail chamam `node`. Para desfazer, basta remover essa entrada do `Path` do usuário. O ledger opcional do ponytail grava uma linha por tarefa em `~/.config/ponytail/band/`. O webhook fica vazio e nada sai da máquina.
+- **Observação:** o `Path` do usuário já tinha, antes desta mudança, entradas coladas por espaço em vez de `;`, logo depois do JDK: WindowsApps, VS Code, copilot-shim e fnm. Essas pastas não são encontradas pelo sistema. O defeito não foi corrigido e aguarda o proprietário.
+- **Estado:** os plugins só carregam em uma nova sessão do Claude Code, depois de reiniciar o VS Code para que ele veja o novo `Path`. O funcionamento dos hooks ainda não foi testado.

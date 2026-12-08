@@ -119,11 +119,12 @@ def geometry_checks():
     parts = bpy.context.scene.objects
     bumper = parts['Para-choque dianteiro']
     front_recesses = {}
-    openings = (('Grade principal',0,.714),('Tomada inferior',0,.314),
-                ('Moldura sem neblina D',.67,.478),('Moldura sem neblina E',-.67,.478))
-    for name,x,z in openings:
-        origin = (x,3,z)
-        forward = (0,-1,0)
+    openings = {'Grade principal': (0,3,.714), 'Tomada inferior': (0,3,.314)}
+    for label in ('D','E'):
+        lo,hi = extents([parts[f'Tampão do farol de neblina {label}']])
+        openings[f'Moldura sem neblina {label}'] = ((lo[0]+hi[0])/2,3,(lo[2]+hi[2])/2)
+    forward = (0,-1,0)
+    for name,origin in openings.items():
         assert not bumper.ray_cast(origin,forward)[0], name
         hit,point,normal,_ = parts[name].ray_cast(origin,forward)
         assert hit and point.y < 2.16 and normal.y > .5, (name,point,normal)
@@ -139,13 +140,15 @@ def geometry_checks():
     gap_to_backing = {}
     for sign,label in ((1,'D'),(-1,'E')):
         plug = parts[f'Tampão do farol de neblina {label}']
-        hit,point,normal,_ = plug.ray_cast((sign*.67,3,.478),(0,-1,0))
-        gap = point.y*1000-front_recesses[f'Moldura sem neblina {label}']['backing_y_mm']
+        recess = f'Moldura sem neblina {label}'
+        hit,point,normal,_ = plug.ray_cast(openings[recess],forward)
+        gap = point.y*1000-front_recesses[recess]['backing_y_mm']
         assert hit and 8 < gap < 17 and normal.y > .5, (label,point,normal)
         gap_to_backing[label] = round(gap,2)
 
         flank = parts[f'Lateral {label} · portas e para-lamas']
-        material_at_ray(flank,(sign*1.15,-1.93,.355),(-sign,0,0),TRIM)
+        # This point is within the black trim on the revised and archived body profiles.
+        material_at_ray(flank,(sign*1.15,-1.87,.355),(-sign,0,0),TRIM)
         for axle in ('Dianteira','Traseira'):
             wheel = parts[f'Roda {axle} {label}'].matrix_world.translation
             for radial,expected in ((.319,False),(.408,True)):

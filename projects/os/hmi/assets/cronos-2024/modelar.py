@@ -3,7 +3,7 @@
 import argparse
 import json
 from bisect import bisect_right
-from math import ceil, cos, exp, pi, sin, sqrt
+from math import ceil, cos, exp, pi, sin, sqrt, tanh
 from pathlib import Path
 import sys
 
@@ -21,39 +21,42 @@ REAR_AXLE = FRONT_AXLE + 2.521
 TIRE_RADIUS = (15 * 0.0254) / 2 + 0.185 * 0.60
 AXLES = ((FRONT_AXLE, .7315), (REAR_AXLE, .7500))
 TAU = 2 * pi
+LOWER_INTAKE_EDGE = ((-.995,.423),(-.942,.398),(-.827,.365),(-.708,.357),(-.560,.382),
+                     (-.450,.391),(.450,.391),(.560,.382),(.708,.357),(.827,.365),(.942,.398),(.995,.423))
 FRONT_OPENINGS = (
-    ('Grade principal', [(-.515,.777),(-.365,.803),(0,.804),(.365,.803),(.515,.777),
-                        (.445,.649),(.285,.621),(0,.614),(-.285,.621),(-.445,.649)], .086),
-    ('Tomada inferior', [(-.975,.394),(-.806,.363),(-.610,.361),(-.508,.396),(.508,.396),
-                        (.610,.361),(.806,.363),(.975,.394),(.913,.333),(.683,.267),
-                        (0,.243),(-.683,.267),(-.913,.333)], .071),
+    ('Grade principal', [(-.625,.778),(-.542,.800),(0,.804),(.542,.800),(.625,.778),
+                        (.655,.721),(.548,.650),(.407,.621),(0,.614),(-.407,.621),
+                        (-.548,.650),(-.655,.721)], .086),
+    ('Tomada inferior', LOWER_INTAKE_EDGE + ((.978,.394),(.910,.353),(.748,.293),(.530,.251),
+                        (0,.244),(-.530,.251),(-.748,.293),(-.910,.353),(-.978,.394)), .071),
 )
-FOG_TRIM = ((.627,.485),(.762,.523),(.915,.549),(.976,.537),(.991,.487),
-            (.979,.445),(.923,.427),(.792,.446))
+FOG_TRIM = ((.593,.506),(.735,.531),(.910,.550),(.970,.537),(.989,.484),
+            (.976,.446),(.915,.425),(.773,.453))
 FOG_DEPTH = -.024
 FOG_OPENINGS = tuple((f'Moldura sem neblina {label}', [(sign*q,z) for q,z in FOG_TRIM])
                      for sign,label in ((1,'D'),(-1,'E')))
 REAR_TRIM_EDGE = ((-1,.443),(-.884,.465),(-.721,.461),(0,.461),(.721,.461),(.884,.465),(1,.443))
 REAR_TRIM_WING = ((1,.443),(1.13,.427),(1.265,.389),(1.37,.349),(1.48,.293))
+PILLAR_FOOT = ((1.285,.036),(1.530,.80))  # Longitudinal coordinate and sail height fraction.
 
 # Longitudinal distance, deck centre, shoulder height, shoulder half-width,
 # widest section, sill half-width, lower edge. Interior stations are photo fits.
 BODY = (
-    (0.000, .812, .799, .740, .759, .670, .246),
-    (0.145, .839, .818, .767, .796, .718, .189),
-    (0.365, .897, .858, .796, .839, .754, .202),
-    (0.650, .953, .909, .827, .857, .760, .219),
-    (0.843, .991, .937, .827, .863, .761, .227),
-    (1.120, 1.043, .964, .812, .849, .754, .228),
-    (1.360, 1.051, .978, .799, .829, .748, .222),
-    (1.900, 1.035, .989, .791, .815, .741, .220),
-    (2.380, 1.054, 1.006, .796, .822, .748, .221),
-    (2.850, 1.081, 1.027, .815, .844, .753, .225),
-    (3.364, 1.126, 1.051, .827, .863, .772, .233),
-    (3.730, 1.129, 1.054, .810, .848, .762, .253),
-    (4.025, 1.118, 1.040, .785, .831, .735, .282),
-    (4.215, 1.114, 1.025, .765, .817, .711, .305),
-    (LENGTH, 1.107, 1.014, .737, .787, .683, .325),
+    (0.000, .812, .799, .740, .852, .827, .271),
+    (0.145, .854, .818, .767, .854, .829, .228),
+    (0.365, .918, .864, .796, .853, .825, .215),
+    (0.650, .984, .915, .827, .855, .803, .219),
+    (0.843, 1.020, .940, .827, .8609, .800, .227),
+    (1.120, 1.049, .964, .812, .852, .807, .228),
+    (1.360, 1.051, .978, .799, .854, .807, .222),
+    (1.900, 1.035, .989, .791, .853, .805, .220),
+    (2.380, 1.054, 1.006, .796, .854, .808, .221),
+    (2.850, 1.081, 1.027, .815, .855, .811, .225),
+    (3.364, 1.126, 1.051, .827, .855, .815, .233),
+    (3.730, 1.179, 1.099, .810, .850, .834, .253),
+    (4.025, 1.136, 1.055, .785, .851, .832, .282),
+    (4.215, 1.119, 1.030, .765, .841, .824, .305),
+    (LENGTH, 1.107, 1.014, .737, .824, .814, .325),
 )
 
 # Roof centre, roof rail, roof half-width, lower glass half-width, belt height.
@@ -66,12 +69,12 @@ CABIN = (
     (2.230, 1.506, 1.452, .603, .756, 1.013),
     (2.470, HEIGHT, 1.461, .607, .758, 1.021),
     (2.718, 1.504, 1.450, .610, .766, 1.031),
-    (2.955, 1.483, 1.429, .608, .767, 1.042),
-    (3.155, 1.442, 1.377, .610, .769, 1.051),
-    (3.341, 1.365, 1.286, .611, .771, 1.061),
-    (3.545, 1.250, 1.177, .625, .759, 1.070),
-    (3.780, 1.142, 1.082, .633, .700, 1.075),
-    (3.865, 1.122, 1.067, .648, .665, 1.066),
+    (2.955, 1.488, 1.434, .608, .767, 1.042),
+    (3.155, 1.469, 1.404, .610, .769, 1.051),
+    (3.341, 1.410, 1.331, .611, .771, 1.061),
+    (3.545, 1.318, 1.245, .625, .759, 1.070),
+    (3.780, 1.204, 1.144, .633, .700, 1.075),
+    (3.865, 1.164, 1.109, .648, .665, 1.066),
 )
 
 
@@ -81,6 +84,11 @@ def mix(a, b, t):
 
 def clamp(value, lo=0.0, hi=1.0):
     return max(lo, min(hi, value))
+
+
+def smoothstep(start, end, value):
+    t = clamp((value-start)/(end-start))
+    return t*t*(3-2*t)
 
 
 class Profile:
@@ -111,11 +119,43 @@ class Profile:
 
 body = Profile(BODY)
 cabin = Profile(CABIN)
+# Longitudinal station, height of the crease and fade into the wheel arches.
+door_crease = Profile(((1.32,.411,0),(1.46,.452,.44),(1.69,.492,.86),(1.99,.519,.99),
+                       (2.27,.536,1),(2.56,.552,1),(2.75,.553,.95),(2.87,.526,.69),(3.04,.470,0)))
+previous_character_line = Profile(((.60,.840,0),(.77,.844,.72),(1.00,.850,1),(1.25,.860,1),
+                                   (1.44,.870,1),(1.76,.890,1),(2.00,.910,1),(2.24,.930,1),
+                                   (2.56,.940,1),(2.80,.950,1),(3.00,.970,1),(3.20,.970,1),
+                                   (3.44,.980,1),(3.70,.985,1),(3.80,.982,.9),(3.89,.966,0)))
+# Photo heights and half-width of the crease. At the arches the lower shoulder
+# sets the plan silhouette, so the upper crease recedes into the quarter panel.
+character_line = Profile((
+    (.60,.850,.842),(1.00,.866,.846),(1.25,.884,.8458),
+    (1.40,.894,.8444),(1.60,.906,.8438),(1.80,.920,.8430),(2.00,.931,.8431),
+    (2.18,.943,.8436),(2.38,.952,.8450),(2.50,.9575,.8460),(2.60,.9645,.8471),
+    (2.80,.975,.8498),(2.89,.980,.8500),(2.97,.980,.8410),
+    (3.08,.983,.8430),(3.20,.988,.8505),(3.40,.997,.8535),(3.60,1.003,.8525),
+    (3.69,1.003,.8495),(3.80,1.004,.8430),(3.89,1.004,.8360),
+))
+# Plan half-width of the shoulders of the wheel arches, fitted to revision 30.
+# The ridge follows the crowns, with shallow height changes through the ends.
+arch_shoulders = Profile((
+    (.44,.622,.8520),(.56,.625,.8560),(.61,.640,.8591),(.66,.655,.8627),
+    (.735,.676,.8629),(.850,.679,.8629),(.965,.677,.8628),(1.02,.660,.8620),
+    (1.08,.640,.8585),(1.15,.624,.8515),(1.21,.620,.8478),(1.33,.620,.8448),
+    (2.80,.645,.8470),(2.98,.642,.8502),(3.06,.639,.8520),(3.12,.641,.8550),
+    (3.20,.656,.8613),(3.27,.676,.8627),(3.42,.677,.8628),
+    (3.52,.651,.8625),(3.59,.628,.8618),(3.66,.619,.8587),
+    (3.74,.639,.8558),(3.84,.668,.8550),(3.93,.705,.8557),(4.00,.713,.8500),
+))
+# Hood station, lateral crease position and crease height.
+hood_crease = Profile(((0,.34,.000),(.15,.38,.005),(.39,.49,.011),(.68,.57,.014),
+                       (.85,.64,.013),(1.02,.68,.008),(1.12,.70,.000)))
 # Setbacks from the extreme planes at the bumper bulges. These are photo fits.
-nose = Profile(((.19,.048),(.25,.025),(.32,.030),(.365,.015),(.431,0),(.51,.012),
-                (.595,.025),(.69,.039),(.79,.058),(.85,.067)))
-tail = Profile(((.23,.078),(.32,.046),(.355,.038),(.41,.015),(.525,0),(.56,.005),(.62,.027),
-                (.70,.053),(.82,.058),(.93,.034),(1.015,.025),(1.105,.042),(1.145,.062)))
+nose = Profile(((.19,.058),(.25,.038),(.32,.045),(.365,.045),(.431,.020),(.51,.032),
+                (.595,.050),(.69,.079),(.79,.100),(.85,.100)))
+tail = Profile(((.23,.150),(.32,.128),(.355,.110),(.41,.070),(.45,.050),(.49,.034),(.525,.026),
+                (.56,.024),(.62,.025),(.665,.030),(.70,.050),(.75,.072),(.82,.098),(.88,.117),
+                (.93,.126),(1.015,.131),(1.105,.140),(1.145,.155)))
 root = None
 collection = None
 realtime = False
@@ -126,18 +166,34 @@ def xyz(u, x, z):
 
 
 def body_position(u, x, z, lateral):
-    front = exp(-(u/.24)**2)
-    rear = exp(-((LENGTH-u)/.23)**2)
     cut = clamp(abs(lateral))
     # The ellipse turns the caps into the flanks at the corners.
     roll = .72*(1-sqrt(max(0,1-cut**2))) + .28*cut**2.7
-    front_round = nose(z)[0] + (.169+.018*exp(-((z-.74)/.18)**2))*roll
+    # Keep more of the lower fascia across the front, then turn into the fenders at the corners.
+    front_roll = mix(roll,cut**7,.43*exp(-((z-.44)/.205)**4))
+    front_round = nose(z)[0] + (.169+.018*exp(-((z-.74)/.18)**2))*front_roll
+    # The lip projects just below the fog pockets and the bumper recedes above their top edge.
+    front_round -= .012*cut**2*exp(-((z-(.323+.044*cut))/.046)**2)
+    front_round += .009*cut**2*exp(-((z-(.536+.030*cut))/.033)**2)
     rear_round = tail(z)[0] + (.168+.023*exp(-((z-.52)/.22)**2))*roll
     rear_round += .018*exp(-((z-.818)/.075)**4)*exp(-(cut/.29)**6)
+    # Restore the nominal overhangs around the bumper bulges, tapering into the existing corners.
+    center_weight = (1 - cut**2)**2
+    front_round -= .020 * exp(-((z - .431) / .13)**2) * center_weight
+    rear_round -= .024 * exp(-((z - .560) / .10)**2) * center_weight
+    # The surface folds when setback * 0.858 / falloff > 1 (OS-HMI-3D-14): the falloff
+    # widens only where the setback would cross that limit.
+    front_falloff = .24*max(1, front_round/.25)
+    # Spread the upper turn into the hood and fenders so the shoulder does not bunch up.
+    hood_blend = clamp((z-.704)/.087)
+    hood_blend = hood_blend**2*(3-2*hood_blend)
+    front_falloff = mix(front_falloff,.370+.075*cut**2,hood_blend)
+    front = exp(-(u/front_falloff)**2)
+    rear = exp(-((LENGTH-u)/(.23*max(1, rear_round/.24)))**2)
     return xyz(u + front*front_round - rear*rear_round, x, z)
 
 
-def wheel_aperture(axle, front):
+def wheel_outline(axle, front):
     """Outline from sill to sill with an elliptical crown and short lower legs."""
     half_width = .352 if front else .344
     rise = .374 if front else .365
@@ -146,21 +202,162 @@ def wheel_aperture(axle, front):
     points = [(start,body(start)[5]),(start+.008,midpoint-.027)]
     points.extend((axle-half_width*cos(pi*i/48),midpoint+rise*sin(pi*i/48)) for i in range(49))
     points.extend([(end-.008,midpoint-.027),(end,body(end)[5])])
-    return [Vector((u,(z-body(u)[5])/(body(u)[1]-body(u)[5]))) for u,z in points]
+    return points
 
 
-def side_width(u, z):
+def wheel_aperture(axle, front):
+    return [Vector((u,(z-body(u)[5])/(body(u)[1]-body(u)[5]))) for u,z in wheel_outline(axle,front)]
+
+
+def outline_segments(points):
+    return [(u,z,a-u,b-z,1/((a-u)**2+(b-z)**2))
+            for (u,z),(a,b) in zip(points,points[1:])]
+
+
+FENDER_ARCS = tuple((axle, lip, outline_segments(wheel_outline(axle, front)))
+                    for axle, lip, front in ((FRONT_AXLE,.039,True),(REAR_AXLE,.047,False)))
+
+
+def nearest_arch_point(u, z, segments):
+    distance_sq = float('inf')
+    for origin_u,origin_z,du,dz,inverse_length_sq in segments:
+        t = clamp(((u-origin_u)*du+(z-origin_z)*dz)*inverse_length_sq)
+        edge_u,edge_z = origin_u+t*du,origin_z+t*dz
+        squared = (u-edge_u)**2+(z-edge_z)**2
+        if squared < distance_sq:
+            distance_sq = squared
+            closest = (edge_u,edge_z)
+    return sqrt(distance_sq), *closest
+
+
+def fender_relief(u, z, width, line_z):
+    for axle, lip, segments in FENDER_ARCS:
+        reach = abs(u-axle)
+        if reach >= .61 or z >= line_z+.01:
+            continue
+        distance,edge_u,edge_z = nearest_arch_point(u,z,segments)
+        if distance >= .30:
+            continue
+        edge_width = side_base_width(edge_u,edge_z)
+        base_blend = 1-smoothstep(lip+.004,lip+.135,distance)
+        # Follow the local width of the arch and taper the lip into the sill.
+        lip_height = mix(.006,.008,smoothstep(.27,.41,edge_z))
+        raised_lip = lip_height*(1-smoothstep(0,lip,distance))
+        groove = .0026*smoothstep(lip+.005,lip+.020,distance)*(1-smoothstep(lip+.020,lip+.030,distance))
+        face_height = .006 if axle == FRONT_AXLE else .0045
+        face = face_height*smoothstep(lip+.027,lip+.125,distance)
+        face *= exp(-(reach/.215)**2)*smoothstep(.48,.70,z)*(1-smoothstep(line_z-.090,line_z+.008,z))
+        width = mix(width,edge_width,base_blend)+raised_lip-groove+face
+    return width
+
+
+def side_base_width(u, z):
     _, upper, shoulder, widest, sill, base = body(u)
     t = clamp((z-base)/(upper-base))
     broad = mix(sill, widest, sin(pi * min(t/.92, 1.0) / 2)**.76)
     broad -= (widest-shoulder)*clamp((t-.72)/.28)**1.4
     doors = exp(-((u-2.13)/.97)**6)
-    # The upper character line and the concave lower door are in the surface.
-    broad -= doors * (.039*exp(-((t-.61)/.19)**2) + .027*exp(-((t-.24)/.11)**2))
-    broad += doors * .016*exp(-((t-.85)/.060)**2)
-    broad += sum(.012*exp(-((sqrt((u-axle)**2+(z-TIRE_RADIUS)**2)-.376)/.048)**2)
-                 * exp(-((u-axle)/.47)**4) for axle, _ in AXLES)
+    broad -= doors * (.019*exp(-((t-.61)/.19)**2) + .014*exp(-((t-.26)/.105)**2))
+    broad += doors * .015*exp(-((t-.146)/.078)**2)
+    crease_z, crease_influence = door_crease(u)
+    height_from_crease = z-crease_z
+    broad -= .010*crease_influence*tanh(height_from_crease/.023)*exp(-(height_from_crease/.093)**2)
+    return broad
+
+
+def previous_side_width(u, z):
+    line_z, influence = previous_character_line(u)
+    broad = fender_relief(u,z,side_base_width(u,z),line_z)
+    distance = z-line_z
+    if influence and abs(distance) < .144:
+        below_z,above_z = line_z-.020,line_z+.020
+        below = fender_relief(u,below_z,side_base_width(u,below_z),line_z)
+        above = fender_relief(u,above_z,side_base_width(u,above_z),line_z)
+        amplitude,shift,transition = .0044,.006,.008
+        step = amplitude*(tanh((.020-shift)/transition)-tanh((-.020-shift)/transition))
+        slope = (.009-(below-above)-step)/.040
+        fold = -amplitude*tanh((distance-shift)/transition)-slope*distance
+        broad += influence*fold*(1-smoothstep(.028,.144,abs(distance)))
+    return broad
+
+
+def side_width(u, z):
+    old_line, influence = previous_character_line(u)
+    line_z, crest = character_line(u)
+    distance = z-line_z
+    broad = fender_relief(u,z,side_base_width(u,z),old_line)
+
+    plan_station = LENGTH/2-body_position(u,0,z,1)[1]
+    arch_peak, arch_width = arch_shoulders(plan_station)
+    arch_weight = max(
+        smoothstep(.43,.58,plan_station)*(1-smoothstep(1.15,1.33,plan_station)),
+        smoothstep(2.79,2.94,plan_station)*(1-smoothstep(3.87,3.995,plan_station)),
+    )
+    height_from_arch = z-arch_peak
+    arch_weight *= smoothstep(.46,.60,z)*(1-smoothstep(.045,.220,abs(height_from_arch)))
+    if influence and distance > -.170:
+        # Round the change in tangent over 8 mm, with a shallow face below.
+        radius = .004
+        upper_distance = max(distance,0)
+        rounded = ((distance+radius)**2/(4*radius)
+                   if abs(distance) < radius else upper_distance)
+        _,rim,*_ = body(u)
+        rise = max(.030,rim-line_z)
+        keep_rim = max(1-smoothstep(1.18,1.39,u),smoothstep(3.36,3.58,u))
+        rim_width = previous_side_width(u,rim)
+        taper = max(0,crest-rim_width)
+        curvature = clamp((taper-.390*rise)/rise**2, 0, 1.2)
+        rim_slope = (taper-curvature*rise**2)/rise
+        slope = mix(.390,rim_slope,keep_rim)
+        cross_section = crest+.046*distance-.20*min(distance,0)**2
+        cross_section -= (slope+.046)*rounded+curvature*upper_distance**2
+        rim_blend = smoothstep(rim,rim+.045,z)
+        if rim_blend:
+            cross_section = mix(cross_section,previous_side_width(u,z),rim_blend)
+        blend = influence*smoothstep(-.170,-.080,distance)
+        blend *= 1-smoothstep(3.71,3.90,u)
+        broad = mix(broad,cross_section,blend)
+    broad = mix(broad,arch_width-.55*height_from_arch**2,arch_weight)
+    # Preserve the flange underneath the rear lamp and the end of the deck.
+    lamp_blend = smoothstep(3.86,4.00,u)*(1-smoothstep(.785,.830,z))
+    if lamp_blend:
+        broad = mix(broad,previous_side_width(u,z),lamp_blend)
     return min(WIDTH/2, broad)
+
+
+def fender_surface_guides():
+    for axle, lip, _ in FENDER_ARCS:
+        edge = list(line_points(wheel_outline(axle, axle == FRONT_AXLE)))
+        for i, point in enumerate(edge):
+            tangent = (edge[min(i+1,len(edge)-1)] - edge[max(0,i-1)]).normalized()
+            normal = Vector((-tangent.y,tangent.x))
+            for offset in (.004,.009,.015,.022,.030,lip-.003,lip+.004,
+                           lip+.012,lip+.020,lip+.026,lip+.033,lip+.060,lip+.098):
+                u,z = point+offset*normal
+                _,top,_,_,_,bottom = body(u)
+                if bottom < z < top:
+                    yield Vector((u,(z-bottom)/(top-bottom)))
+    for step in range(173):
+        u = mix(.60,3.89,step/172)
+        line_z, _ = character_line(u)
+        _,top,_,_,_,bottom = body(u)
+        for offset in (-.064,-.040,-.024,-.013,-.008,-.004,0,.004,.008,.013,.019,.026,.033,.040,.052,.064):
+            z = line_z+offset
+            if bottom < z < top:
+                yield Vector((u,(z-bottom)/(top-bottom)))
+
+
+def regular_fender_sample(u, t):
+    _,top,_,_,_,bottom = body(u)
+    z = mix(bottom,top,t)
+    line_z, _ = character_line(u)
+    _, influence = previous_character_line(u)
+    if influence and abs(z-line_z) < .035:
+        return False
+    for axle, lip, segments in FENDER_ARCS:
+        if abs(u-axle) < .46 and z < .79 and nearest_arch_point(u,z,segments)[0] < lip+.027:
+            return False
+    return True
 
 
 def side(u, z, sign, offset=0):
@@ -178,10 +375,9 @@ def deck(u, eta, offset=0):
     top, rim, *_ = body(u)
     fraction = abs(eta)
     z = rim+(top-rim)*(1-fraction**3.35)**.72
-    # Pressed creases aligned to the headlamp ends.
-    crest = mix(.33,.65,clamp((u-.15)/.99))
-    z += .011*exp(-((fraction-crest)/.10)**2)*exp(-((u-.61)/.48)**4)
-    z += .007*exp(-((fraction-.81)/.105)**2)*exp(-((u-.63)/.44)**4)
+    crest, height = hood_crease(u)
+    z += height*(exp(-((fraction-crest)/.115)**2)
+                 - .32*exp(-((fraction-crest-.137)/.081)**2))*(1-fraction**6)
     z += .015*exp(-((LENGTH-u-.065)/.102)**2)*(1-fraction**4)
     z += offset
     x = eta*side_width(u, rim)
@@ -199,9 +395,23 @@ def fascia(q, z, front, offset=0):
     return (x, y+offset*sign*max(0, 2-abs(q)), zz)
 
 
+def headlamp_station(q):
+    return q + .125*clamp((1-q)/.516)
+
+
+def headlamp_surface(q, z, sign, offset):
+    def surface(q, z):
+        return Vector(fascia(headlamp_station(q), z, True))
+
+    around = surface(q+.008,z) - surface(q-.008,z)
+    up = surface(q,z+.002) - surface(q,z-.002)
+    point = surface(q,z) + offset*up.cross(around).normalized()
+    return (sign*point.x, point.y, point.z)
+
+
 def bumper_limits(q, front):
     edge = 0 if front else LENGTH
-    center_floor, curvature = (.207,1.9) if front else (.247,3.1)
+    center_floor, curvature = (.207,3.45) if front else (.247,3.1)
     lower = mix(center_floor,body(edge)[5],abs(q)**curvature)
     return lower,deck(edge,q)[2]
 
@@ -225,6 +435,16 @@ def sail(u, t, sign, offset=0):
     _, rail, w_top, w_belt, belt = cabin(u)
     width = mix(w_belt, w_top, t) + .015*sin(pi*t)
     return xyz(u, sign*(width+offset), mix(belt, rail, t))
+
+
+def sail_fraction(u, z):
+    _, rail, _, _, belt = cabin(u)
+    return (z-belt)/(rail-belt)
+
+
+def pillar_foot_height(u):
+    (start,t_start),(end,t_end) = PILLAR_FOOT
+    return mix(sail(start,t_start,1)[2],sail(end,t_end,1)[2],(u-start)/(end-start))
 
 
 def material(name, rgb, metal=0, rough=.4, coat=0, emission=0, alpha=1):
@@ -297,12 +517,16 @@ def sampled_outline(points, spacing, cut=.12, steps=5):
     return edge
 
 
-def fitted_surface(name, bounds, subdivisions, mapping, base, regions, reverse=False, prepared=False):
+def fitted_surface(name, bounds, subdivisions, mapping, base, regions, reverse=False, prepared=False,
+                   guides=(), regular_sample=None):
     """Triangulate body panels and their inset regions on one continuous surface."""
     u0,u1,v0,v1 = bounds
     nu,nv = subdivisions
     points = [Vector((mix(u0,u1,i/nu),mix(v0,v1,j/nv)))
               for i in range(nu+1) for j in range(nv+1)]
+    if regular_sample is not None:
+        points = [point for point in points if regular_sample(*point)]
+    points.extend(guides)
     outlines = []
     for outline, _ in regions:
         boundary = list(outline) if prepared else rounded_outline(outline,cut=.12,steps=5)
@@ -328,10 +552,11 @@ def fitted_surface(name, bounds, subdivisions, mapping, base, regions, reverse=F
     return obj
 
 
-def panel(name, outline, mapping, mat, reverse=False, rings=7):
+def panel(name, outline, mapping, mat, reverse=False, rings=7, spacing=None):
     if realtime:
         rings = max(5,round(rings*.74))
-    spacing = .067 if realtime else .044
+    if spacing is None:
+        spacing = .067 if realtime else .044
     edge = sampled_outline(outline,spacing,cut=.16,steps=4)
     center = sum(edge, Vector((0, 0)))/len(edge)
     vertices = [mapping(*center)]
@@ -402,6 +627,108 @@ def ellipsoid(name, center, scale, mat, parent=None, segments=40, rings=16):
     return mesh(name, vertices, faces, mat, parent)
 
 
+def mirror_loft(name, rings, mat, reverse, caps=(True, True)):
+    count = len(rings[0])
+    vertices = [point for ring in rings for point in ring]
+    last = len(vertices) - count
+    faces = []
+    for start in range(0, last, count):
+        for i in range(count):
+            following = (i + 1) % count
+            faces.append((start+i, start+count+i, start+count+following, start+following))
+    # An explicit fan keeps the collinear samples on the cap boundary out of the same triangle.
+    cap_edges = (list(range(count)), list(reversed(range(last,last+count))))
+    for closed, edge in zip(caps, cap_edges):
+        if closed:
+            center = len(vertices)
+            vertices.append(sum((Vector(vertices[i]) for i in edge),Vector()) / count)
+            faces.extend((center,a,b) for a,b in zip(edge,edge[1:]+edge[:1]))
+    return mesh(name, vertices, faces, mat, reverse=reverse)
+
+
+def make_mirror(m, sign, label):
+    paint, trim = m['paint'], m['black']
+    lower_shell = m['mirror_lower']
+    # The forward edge follows the line of the A-pillar in profile.
+    mounting = [(1.324,pillar_foot_height(1.307)),(1.487,pillar_foot_height(1.470)),
+                (1.540,1.162),(1.568,1.136),(1.565,1.005)]
+    panel(f'Base triangular do retrovisor {label}', mounting,
+          lambda u,z: sail(u,sail_fraction(u,z),sign,.002), trim, reverse=sign<0)
+
+    # Swept, tapered support. Embed the first section in the frame and the last in the shell.
+    stem_outline = rounded_outline([(-1,-.57),(-.87,.63),(-.28,1),(.66,.84),(1,.18),(.66,-.89),(-.38,-1)])
+    stem_rings = []
+    for x,u,z,half_u,half_z in ((.721,1.480,1.023,.075,.030),(.762,1.488,1.025,.060,.023),
+                              (.811,1.491,1.033,.034,.019),(.855,1.505,1.049,.034,.018)):
+        stem_rings.append([xyz(u+du*half_u,sign*x,z+dz*half_z) for du,dz in stem_outline])
+    mirror_loft(f'Haste do retrovisor {label}', stem_rings, trim, reverse=sign>0)
+
+    # The rear glass outline sets the housing sections. The forward sections taper toward the door.
+    shape = [(.800,1.040),(.807,1.103),(.843,1.135),(.900,1.137),(.957,1.116),
+             (.991,1.085),(.987,1.057),(.962,1.031),(.915,1.015),(.846,1.018)]
+    edge = sampled_outline(shape,.012,cut=.22,steps=4)
+    center = Vector((.892,1.070))
+
+    def on_glass(x, z, depth):
+        u = 1.563 + .22*(x-center.x) + .10*(z-center.y)
+        return xyz(u+depth,sign*x,z)
+
+    def section(scale, depth, shift_x=0, shift_z=0):
+        return [on_glass(x+shift_x,z+shift_z,depth) for x,z in
+                (center.lerp(point,scale) for point in edge)]
+
+    housing_rings = tuple(section(scale,depth,dx,dz) for scale,depth,dx,dz in (
+        (.12,-.145,-.030,-.006),(.41,-.139,-.027,-.004),(.66,-.128,-.020,-.003),
+        (.86,-.107,-.011,-.002),(.97,-.077,-.004,-.001),(1,-.044,0,0),
+        (1,-.017,0,0),(.995,-.009,0,0),
+    ))
+    housing = mirror_loft(f'Carcaça do retrovisor {label}', housing_rings, paint,
+                          reverse=sign<0, caps=(True, False))
+    housing.data.materials.append(lower_shell)
+    # Split the shell at mid-height so the white and black finishes meet on the same edge.
+    seam_height, seam_slope = 1.076, .045
+    seam_origin = Vector((sign*center.x,0,seam_height))
+    seam_normal = Vector((-sign*seam_slope,0,1)).normalized()
+    shell = bmesh.new()
+    shell.from_mesh(housing.data)
+    bmesh.ops.bisect_plane(shell, geom=[*shell.verts,*shell.edges,*shell.faces], dist=.00005,
+                          plane_co=seam_origin, plane_no=seam_normal)
+    for face in shell.faces:
+        face.material_index = int(seam_normal.dot(face.calc_center_median()-seam_origin) < 0)
+    shell.to_mesh(housing.data)
+    shell.free()
+    housing.data.update()
+
+    rim = (housing_rings[-1], section(.984,-.002), section(.951,.002),
+           section(.900,.001), section(.890,-.004))
+    mirror_loft(f'Borda do retrovisor {label}', rim, lower_shell, reverse=sign<0, caps=(False, False))
+    glass = [center.lerp(Vector(point),.897) for point in shape]
+    panel(f'Espelho {label}', glass, lambda x,z: on_glass(x,z,-.003),
+          m['mirror'], reverse=sign>0, rings=5)
+
+    # Radial projection wraps the lens around the outboard end while keeping it on the seam.
+    bpy.context.view_layer.update()
+
+    def lens_surface(arc, height, offset):
+        angle = arc/.09
+        outward = sin(angle)
+        direction = Vector((sign*outward,cos(angle),seam_slope*outward))
+        center_of_cast = Vector((sign*center.x,.681,seam_height+height))
+        hit, point, normal, _ = housing.ray_cast(center_of_cast+.35*direction,-direction)
+        if not hit:
+            raise ValueError(f'Repetidor do retrovisor {label} fora da carcaça em {(arc,height)}')
+        return point + normal*offset
+
+    surround = [(.021,-.003),(.032,.005),(.060,.008),(.129,.008),(.174,.004),
+                (.179,-.003),(.156,-.009),(.077,-.010),(.039,-.008)]
+    lens = [(.027,-.002),(.037,.003),(.065,.006),(.128,.006),(.169,.003),
+            (.174,-.002),(.153,-.0065),(.078,-.008),(.043,-.006)]
+    panel(f'Alojamento do repetidor {label}', surround,
+          lambda s,h: lens_surface(s,h,.0009), lower_shell, reverse=sign<0, rings=10, spacing=.003)
+    panel(f'Repetidor de seta {label}', lens,
+          lambda s,h: lens_surface(s,h,.0017), m['indicator'], reverse=sign<0, rings=10, spacing=.003)
+
+
 def make_body(m, detail):
     paint, well, rubber = m['paint'], m['well'], m['black']
     opening = [(1.16,-.60),(1.52,-.83),(2.35,-.87),(3.20,-.88),(3.55,-.75),(3.72,-.66),
@@ -426,10 +753,17 @@ def make_body(m, detail):
         rear_trim_wing.append(Vector((u,(z-bottom)/(top-bottom))))
     rear_trim_wing.extend((Vector((rear_trim_wing[-1].x-.045,0)),Vector((LENGTH,0))))
     cutouts.append((rear_trim_wing,rubber))
+    guide_count = detail//3
+    crease_guides = list(fender_surface_guides())
+    for i in range(guide_count+1):
+        u = mix(1.32,3.04,i/guide_count)
+        _,top,_,_,_,bottom = body(u)
+        z,_ = door_crease(u)
+        crease_guides.extend(Vector((u,(z+offset-bottom)/(top-bottom))) for offset in (-.026,0,.026))
     for sign, label in ((1, 'D'), (-1, 'E')):
         fitted_surface(f'Lateral {label} · portas e para-lamas',(0,LENGTH,0,1),(detail,38),
                        lambda u,t: side_surface(u,t,sign),paint,cutouts,
-                       reverse=sign>0,prepared=True)
+                       reverse=sign>0,prepared=True,guides=crease_guides,regular_sample=regular_fender_sample)
         for span,(start,end) in enumerate(sills,1):
             def sill(a,b):
                 x,y,z = side_surface(mix(start,end,a),0,sign)
@@ -445,10 +779,16 @@ def make_body(m, detail):
             return side(u, z, sign, .0022)
 
         for name, outline in [
-            ('Emenda do para-choque dianteiro', [(.563,.909),(.514,.828),(.593,.706),(.632,.616)]),
+            ('Emenda do para-choque dianteiro', [(.563,.909),(.514,.828),(.526,.790),(.549,.770),
+                                                (.582,.750),(.603,.730),(.612,.710),(.632,.616)]),
             ('Emenda do para-choque traseiro', [(3.876,1.009),(3.817,.878),(3.699,.730),(3.676,.610)]),
         ]:
-            contour(f'{name} · junta {label}', outline, lateral_mark, m['seam'], .00145)
+            def bumper_joint(u, z):
+                x,y,z = lateral_mark(u,z)
+                # The front joint sits flush at the wide part of the arch shoulder.
+                return (sign*min(abs(x),WIDTH/2-.00145),y,z)
+
+            contour(f'{name} · junta {label}', outline, bumper_joint, m['seam'], .00145)
 
         for u, z, name in ((2.075,.957,'dianteira'), (2.970,.991,'traseira')):
             x, y, _ = lateral_mark(u, z)
@@ -457,16 +797,7 @@ def make_body(m, detail):
             ellipsoid(f'Maçaneta {name} {label}', (x+sign*.009,y,z+.008), (.015,.113,.021),
                       paint, segments=32, rings=12)
 
-        # Mount and smooth painted cap are separate; the indicator can be animated.
-        panel(f'Base triangular do retrovisor {label}', [(1.265,.992),(1.406,1.162),(1.480,.999)],
-              lambda u,z: sail(u, clamp((z-cabin(u)[4])/(cabin(u)[1]-cabin(u)[4]+.0001)), sign, .012),
-              rubber, reverse=sign < 0)
-        ellipsoid(f'Haste do retrovisor {label}', xyz(1.427,sign*.802,1.053), (.119,.058,.035), rubber)
-        ellipsoid(f'Carcaça do retrovisor {label}', xyz(1.433,sign*.881,1.102), (.109,.097,.052), paint)
-        ellipsoid(f'Borda do retrovisor {label}', xyz(1.495,sign*.880,1.089), (.102,.047,.045), rubber)
-        ellipsoid(f'Espelho {label}', xyz(1.524,sign*.880,1.093), (.089,.020,.037), m['mirror'])
-        contour(f'Repetidor de seta {label}', [(.817,1.077),(.851,1.073),(.900,1.074),(.956,1.084)],
-                lambda x,z: xyz(1.341+.056*((x-.881)/.109)**2, x*sign, z), m['indicator'], .004)
+        make_mirror(m, sign, label)
 
         if sign > 0:
             fuel = [(3.525+.091*cos(t*TAU/44), .887+.085*sin(t*TAU/44)) for t in range(45)]
@@ -478,14 +809,21 @@ def make_body(m, detail):
     fitted_surface('Para-choque dianteiro',(-1,1,0,1),(100,53),
                    lambda q,t: bumper_surface(q,t,True),paint,front_cutouts,
                    reverse=True,prepared=True)
+
+    def front_bumper_return(a, b):
+        x,y,z = bumper_surface(2*a-1,0,True)
+        rear_x,rear_y,rear_z = undertray(0,a)
+        return (mix(x,rear_x,b),mix(y,rear_y,b),mix(z,rear_z,b)-.008*sin(pi*b))
+
+    grid('Retorno inferior do para-choque dianteiro',100,12,front_bumper_return,well)
     rear_edge = [Vector((q,bumper_fraction(q,z,False))) for q,z in REAR_TRIM_EDGE]
     rear_trim = rear_edge + [Vector((1,0)),Vector((-1,0))]
     fitted_surface('Para-choque traseiro',(-1,1,0,1),(100,52),
                    lambda q,t: bumper_surface(q,t,False),paint,[(rear_trim,rubber)],prepared=True)
 
     for sign in (1,-1):
-        contour(f'Junta lateral do capô {sign}', [(.10,.49),(.36,.76),(.73,.90),(1.02,.85),(1.12,.81)],
-                lambda u,t: deck(u, sign*t,.0022), m['seam'], .0018)
+        contour(f'Junta lateral do capô {sign}', [(.657,.992),(.77,.95),(.90,.911),(1.01,.879),(1.12,.81)],
+                lambda u,t: deck(u, sign*t,.0018), m['seam'], .00165)
     contour('Junta traseira do capô', [(1.12,-.81),(1.085,-.55),(1.065,0),(1.085,.55),(1.12,.81)],
             lambda u,t: deck(u,t,.0021), m['seam'], .0018)
 
@@ -551,23 +889,83 @@ def undertray(a, b):
     return xyz(u,x,z)
 
 
+def recess_glass(obj, glasses, depth, seal):
+    """Set the glass regions of a panel below its frame, with a rubber wall around them.
+
+    The glass faces are extruded inwards; the walls created between the opening and the
+    sunken glass take the seal material (OS-HMI-3D-15).
+    """
+    slots = [i for i, mat in enumerate(obj.data.materials) if mat in glasses]
+    if not slots:
+        return
+    if seal.name not in obj.data.materials:
+        obj.data.materials.append(seal)
+    seal_index = list(obj.data.materials).index(seal)
+    bm = bmesh.new()
+    bm.from_mesh(obj.data)
+    try:
+        regions = {}
+        for face in bm.faces:
+            if face.material_index in slots:
+                regions.setdefault(face.material_index, []).append(face)
+        for faces in regions.values():
+            centre = sum((f.calc_center_median() for f in faces), Vector())/len(faces)
+            normal = sum((f.normal*f.calc_area() for f in faces), Vector()).normalized()
+            # Outward means away from the car's centre line.
+            if normal.dot(centre - Vector((0, centre.y, .9))) < 0:
+                normal = -normal
+            made = bmesh.ops.extrude_face_region(bm, geom=faces)['geom']
+            moved = {v for v in made if isinstance(v, bmesh.types.BMVert)}
+            for v in moved:
+                v.co -= normal*depth
+            # The side walls are not in the extrude output: find them through the moved verts.
+            walls = {f for v in moved for f in v.link_faces
+                     if not all(w in moved for w in f.verts)}
+            for face in walls:
+                face.material_index = seal_index
+                face.smooth = False
+            # 'FACES' also drops the interior verts and edges left by the original glass.
+            bmesh.ops.delete(bm, geom=faces, context='FACES')
+            # Hard edges on both rims of the wall, so smooth shading does not bleed across.
+            for face in walls:
+                for edge in face.edges:
+                    if any(f not in walls for f in edge.link_faces):
+                        edge.smooth = False
+        bm.to_mesh(obj.data)
+    finally:
+        bm.free()
+    obj.data.update()
+
+
 def make_cabin(m, detail):
     begin, end = CABIN[0][0], CABIN[-1][0]
     paint, trim, glass = m['paint'], m['black'], m['glass']
-    side_trim = [(1.345,.036),(1.498,.39),(1.749,.881),(2.175,.948),(2.556,.963),(2.943,.948),
-                 (3.209,.876),(3.310,.704),(3.311,.259),(3.186,.125),(2.917,.045)]
+    # Official MY23 profile 826312, camera-matched (OS-HMI-3D-16): a small black sail behind
+    # the mirror, a narrow body-colour A-pillar and front glass that follows the pillar up to
+    # the roof. The first version (OS-HMI-3D-09) left the glass 110-240 mm too far back.
+    # Sample the straight profile edge before mapping it onto the curved window frame.
+    start, end_foot = PILLAR_FOOT[0][0], PILLAR_FOOT[1][0]
+    foot_stations = [mix(start,end_foot,i/12) for i in range(13)]
+    side_trim = [(u,sail_fraction(u,pillar_foot_height(u))) for u in foot_stations]
+    side_trim.extend([(1.632,.883),(1.735,.923),(1.821,.945),(1.870,.972),(2.556,.972),
+                      (2.943,.976),(3.100,.950),(3.250,.905),(3.310,.704),(3.311,.259),
+                      (3.186,.125),(2.917,.045)])
     side_windows = [
-        [(1.392,.054),(1.471,.28),(1.664,.76),(1.917,.904),
-         (2.231,.920),(2.407,.916),(2.382,.72),(2.330,.063)],
-        [(2.404,.061),(2.474,.768),(2.489,.928),(2.757,.923),(2.990,.886),
+        [(1.581,.054),(1.585,.62),(1.545,.805),(1.644,.867),(1.760,.905),
+         (2.154,.905),(2.330,.900),(2.305,.72),(2.253,.063)],
+        [(2.459,.061),(2.476,.768),(2.489,.928),(2.757,.923),(2.990,.886),
          (3.147,.816),(3.264,.660),(3.256,.302),(3.161,.147),(2.890,.077)],
     ]
+    # Fixed quarter-glass divider: a 45 mm flat black strip in the frame plane, kept out of
+    # the glass so the recess walls also wrap around it (OS-HMI-3D-15).
+    divider = [(3.009,.090),(3.053,.090),(3.087,.865),(3.043,.865)]
     for sign, label in ((1,'D'),(-1,'E')):
-        fitted_surface(f'Colunas e moldura {label}',(begin,end,0,1),(detail//3,25),
-                       lambda u,t: sail(u,t,sign),paint,
-                       [(side_trim,trim)]+[(outline,glass) for outline in side_windows],reverse=sign>0)
-        contour(f'Divisor da janela traseira {label}', [(3.031,.090),(3.065,.865)],
-                lambda u,t: sail(u,t,sign,.0025), trim, .0045)
+        frame = fitted_surface(f'Colunas e moldura {label}',(begin,end,0,1),(detail//3,25),
+                               lambda u,t: sail(u,t,sign),paint,
+                               [(side_trim,trim)]+[(outline,glass) for outline in side_windows]
+                               +[(divider,trim)],
+                               reverse=sign>0)
+        recess_glass(frame, [glass], .014, m['rubber'])
 
     windscreens = [
         ('Para-brisa', [(1.11,-.62),(1.19,-.94),(1.45,-.94),(1.780,-.925),(1.824,-.674),
@@ -580,7 +978,8 @@ def make_cabin(m, detail):
         center = sum((Vector(p) for p in outline),Vector((0,0)))/len(outline)
         inset = [center.lerp(Vector(p),.958) for p in outline]
         regions.extend([(outline,trim),(inset,m['windscreen'] if name=='Para-brisa' else glass)])
-    fitted_surface('Teto e travessas',(begin,end,-1,1),(detail//2,48),roof,paint,regions)
+    top = fitted_surface('Teto e travessas',(begin,end,-1,1),(detail//2,48),roof,paint,regions)
+    recess_glass(top, [m['windscreen'], glass], .005, m['rubber'])
 
     for i in range(8):
         u = 3.23+i*.062
@@ -652,7 +1051,17 @@ def make_interior(m):
     block('Centro do volante',wheel_u+.025,wheel_x,wheel_z,(.168,.077,.118),.033,trim,-.15)
 
 
-def text_badge(name, label, center, width, height, mat, front):
+def fascia_normal(q, z, front, step=.01):
+    """Outward normal of the front or rear fascia at (q, z), by central differences."""
+    across = Vector(fascia(q+step,z,front)) - Vector(fascia(q-step,z,front))
+    up = Vector(fascia(q,z+step,front)) - Vector(fascia(q,z-step,front))
+    normal = across.cross(up).normalized()
+    return normal if normal.y*(1 if front else -1) > 0 else -normal
+
+
+def text_badge(name, label, center, width, height, mat, front, normal=None):
+    """Chrome lettering; with `normal`, it lies on the local surface instead of a vertical
+    plane, so it does not sink where the panel leans (OS-HMI-3D-15)."""
     font = bpy.data.curves.new(name, 'FONT')
     font.body = label
     font.align_x = 'CENTER'
@@ -664,7 +1073,10 @@ def text_badge(name, label, center, width, height, mat, front):
     collection.objects.link(obj)
     obj.parent = root
     obj.location = center
-    obj.rotation_euler = (pi/2,0,pi if front else 0)
+    if normal is None:
+        obj.rotation_euler = (pi/2,0,pi if front else 0)
+    else:
+        obj.rotation_euler = Vector(normal).to_track_quat('Z','Y').to_euler()
     font.materials.append(mat)
     bpy.context.view_layer.update()
     obj.scale = (width/max(.001,obj.dimensions.x),height/max(.001,obj.dimensions.y),.044)
@@ -772,20 +1184,26 @@ def make_front(m):
     for name,outline in FOG_OPENINGS:
         fascia_recess(name,outline,m['black'],FOG_DEPTH)
 
-    contour('Borda superior da tomada de ar',[(-.954,.396),(-.808,.367),(-.61,.365),(-.50,.399),
-             (0,.399),(.50,.399),(.61,.365),(.808,.367),(.954,.396)],
+    contour('Borda superior da tomada de ar',[(q*.986,z+.002) for q,z in LOWER_INTAKE_EDGE],
             lambda q,z: mapped(q,z,.0018),m['piano'],.0021)
 
-    for i, z in enumerate((.746,.685)):
-        contour(f'Friso cromado superior {i+1}', [(-.433,z+.012),(-.30,z),(0,z-.006),(.30,z),(.433,z+.012)],
+    for i,(z,end) in enumerate(((.746,.565),(.685,.529)),1):
+        contour(f'Friso cromado superior {i}', [(-end,z+.019),(-.38,z),(0,z-.006),(.38,z),(end,z+.019)],
                 lambda q,v: mapped(q,v,-.009),m['chrome'],.0036)
 
+    light_guide = Profile(((.845,.796),(.95,.810),(1.06,.826),(1.24,.843),
+                           (1.45,.863),(1.71,.890)))
+    guide_outline = [(q, light_guide(q)[0]) for q in (mix(.845,1.71,i/24) for i in range(25))]
     for sign, label in [(1,'D'),(-1,'E')]:
         def lamp(q,z,offset=.005):
-            return mapped(q*sign,z,offset)
+            return headlamp_surface(q,z,sign,offset)
 
-        outline = [(.484,.778),(.689,.799),(.883,.819),(1.10,.851),(1.422,.870),(1.693,.890),
-                   (1.574,.842),(1.364,.784),(1.127,.733),(.903,.690),(.754,.692),(.695,.677),(.556,.694)]
+        # The deep reflector pocket rolls into a thinner wing with a rounded end at the fender.
+        outline = [(.484,.778),(.687,.799),(.883,.817),(1.003,.834),(1.095,.848),
+                   (1.266,.861),(1.545,.886),(1.810,.907),(1.807,.887),(1.761,.872),
+                   (1.679,.855),(1.550,.836),(1.382,.821),(1.228,.806),(1.138,.785),
+                   (1.079,.758),(1.031,.727),(.998,.710),(.946,.696),(.855,.689),
+                   (.780,.688),(.702,.677),(.556,.694)]
         panel(f'Farol {label} · conjunto',outline,lamp,m['lamp'],reverse=sign < 0,rings=15)
         contour(f'Vedação do farol {label}', outline, lambda q,z: lamp(q,z,.007),m['piano'],.003,True)
         panel(f'Farol {label} · câmara interna',[(.535,.763),(.652,.780),(.762,.774),(.783,.733),
@@ -797,14 +1215,19 @@ def make_front(m):
             contour(f'Farol {label} · prisma âmbar {i+1}',[(q,.735),(q+.010,.755)],
                     lambda a,b: lamp(a,b,.014),m['amber_edge'],.0009)
         headlamp_reflector(f'Farol {label} · refletor interno',lamp,(.704,.745),(.066,.030),sign,m)
-        headlamp_reflector(f'Farol {label} · refletor externo',lamp,(.993,.765),(.145,.041),sign,m)
-        contour(f'Farol {label} · moldura inferior cromada',[(.780,.709),(.907,.718),(1.055,.732),
-                (1.186,.762),(1.328,.802)],lambda q,z: lamp(q,z,.011),m['chrome'],.0016)
-        contour(f'Luz de rodagem diurna {label}',[(.754,.792),(.943,.809),(1.125,.831),(1.350,.854),(1.567,.873)],
-                lambda q,z: lamp(q,z,.011),m['drl'],.0065)
-        lens = [(.515,.775),(.695,.795),(.889,.815),(1.105,.846),(1.422,.866),(1.650,.881),
-                (1.545,.838),(1.347,.781),(1.119,.737),(.902,.698),(.756,.699),(.691,.684),(.564,.702)]
-        panel(f'Lente externa do farol {label}',lens,lambda q,z: lamp(q,z,.025),
+        headlamp_reflector(f'Farol {label} · refletor externo',lamp,(.943,.767),(.090,.041),sign,m)
+        contour(f'Farol {label} · moldura inferior cromada',[(.780,.697),(.925,.704),(1.02,.735),
+                (1.10,.773),(1.21,.808),(1.38,.831),(1.65,.857)],
+                lambda q,z: lamp(q,z,.011),m['chrome'],.0016)
+        contour(f'Luz de rodagem diurna {label}',guide_outline,
+                lambda q,z: lamp(q,z,.011),m['drl'],.0044)
+        lens = [(mix(1.02,q,.974),mix(.780,z,.944)) for q,z in outline]
+
+        def lens_surface(q,z):
+            taper = clamp((q-1.12)/.64)
+            return lamp(q,z,.025-.016*taper**2*(3-2*taper))
+
+        panel(f'Lente externa do farol {label}',lens,lens_surface,
               m['clear_lens'],reverse=sign<0,rings=12)
 
         plug_q,plug_z = .903,.484
@@ -814,7 +1237,7 @@ def make_front(m):
 
         def fog_plug(q,z):
             radial = ((q-plug_q)/plug_width)**2+((z-plug_z)/plug_height)**2
-            return lamp(q,z,FOG_DEPTH-.002+.013*clamp(1-radial)**.5)
+            return mapped(sign*headlamp_station(q),z,FOG_DEPTH-.002+.013*clamp(1-radial)**.5)
 
         panel(f'Tampão do farol de neblina {label}',plug,fog_plug,m['well'],reverse=sign<0)
 
@@ -887,9 +1310,12 @@ def make_rear(m):
         center = mapped(q,z,.002)
         ellipsoid(f'Sensor de estacionamento {i+1}',center,(.010,.004,.010),m['piano'],segments=22,rings=8)
 
-    text_badge('Emblema FIAT traseiro','FIAT',mapped(0,1.001,.013),.101,.077,m['chrome'],False)
-    text_badge('Emblema Cronos','CRONOS',mapped(-.602,.709,.014),.226,.030,m['chrome'],False)
-    text_badge('Emblema Drive','DRIVE',mapped(.632,.709,.012),.101,.028,m['chrome'],False)
+    text_badge('Emblema FIAT traseiro','FIAT',mapped(0,1.001,.013),.101,.077,m['chrome'],False,
+               fascia_normal(0,1.001,False))
+    text_badge('Emblema Cronos','CRONOS',mapped(-.602,.709,.014),.226,.030,m['chrome'],False,
+               fascia_normal(-.602,.709,False))
+    text_badge('Emblema Drive','DRIVE',mapped(.632,.709,.012),.101,.028,m['chrome'],False,
+               fascia_normal(.632,.709,False))
     make_plate(m,False,.822)
 
 
@@ -1003,13 +1429,15 @@ def build(detail):
         'paint': material('Pintura · branco perolado',(.770,.751,.714),.17,.246,.62),
         'black': material('Polímero preto acetinado',(.010,.013,.018),0,.46),
         'piano': material('Preto brilho',(.012,.016,.021),.18,.24,.32),
+        # Matte window seal: a glossy black wall mirrored the studio as a pale band (OS-HMI-3D-17).
+        'rubber': material('Borracha de vedação',(.006,.006,.007),0,.85),
         'well': material('Proteção inferior / fundo escuro',(.011,.014,.017),0,.73),
         'seam': material('Junta de painel',(.067,.077,.089),.18,.56),
-        'glass': material('Vidros laterais e traseiro',(.026,.038,.036),.02,.152,.30,alpha=.47),
-        'windscreen': material('Para-brisa laminado',(.048,.065,.059),.02,.137,.31,alpha=.30),
+        'glass': material('Vidros laterais e traseiro',(.003,.005,.005),.02,.03,0,alpha=.62),
+        'windscreen': material('Para-brisa laminado',(.003,.005,.005),.02,.03,0,alpha=.62),
         'interior': material('Habitáculo · plástico grafite',(.030,.033,.037),0,.64),
-        'fabric': material('Habitáculo · tecido cinza',(.070,.072,.074),0,.86),
-        'bolster': material('Habitáculo · reforços em grafite',(.047,.048,.053),0,.76),
+        'fabric': material('Habitáculo · tecido cinza',(.024,.025,.027),0,.86),
+        'bolster': material('Habitáculo · reforços em grafite',(.016,.017,.019),0,.76),
         'display': material('Vidro da tela desligada',(.009,.012,.015),.11,.24,.29),
         'heated': material('Filete desembaçador',(.088,.067,.043),.12,.40),
         'tire': material('Borracha dos pneus',(.015,.016,.018),0,.79),
@@ -1019,12 +1447,13 @@ def build(detail):
         'silver': material('Calotas prata',(.38,.43,.48),.64,.29,.18),
         'chrome': material('Cromo polido',(.53,.56,.59),.91,.195),
         'mirror': material('Espelho fumê',(.26,.35,.40),.82,.11),
+        'mirror_lower': material('Polímero preto da carcaça do retrovisor',(.004,.0045,.005),0,.72),
         'lamp': material('Óptica fumê dos faróis',(.034,.042,.057),.41,.18,.64),
         'clear_lens': material('Cobertura transparente dos faróis',(.13,.157,.163),.02,.112,.38,alpha=.16),
         'reflector': material('Alumínio dos refletores',(.48,.50,.51),.85,.162,.20),
         'amber': material('Lente âmbar dos indicadores dianteiros',(.49,.163,.026),.36,.23,.44),
         'amber_edge': material('Prisma âmbar',(.71,.27,.040),.19,.27,.18),
-        'indicator': material('Lente do repetidor',(.43,.48,.49),.15,.25,.38),
+        'indicator': material('Lente do repetidor',(.23,.27,.29),.22,.21,.32),
         'drl': material('DRL branco neutro',(.78,.91,1.0),.01,.33,.22,.65),
         'tail': material('Lente rubi das lanternas',(.165,.003,.008),.23,.22,.62),
         'rear_led': material('Guias ópticas vermelhas',(.54,.008,.015),.04,.28,.25,.19),
@@ -1106,7 +1535,7 @@ def prepare_previews(scene, quick):
     for name, origin, target, lens, scale in [
         ('dianteira-34',(-5.65,6.45,2.44),(0,.14,.68),58,None),
         ('traseira-34',(5.35,-6.75,2.58),(0,-.13,.72),58,None),
-        ('perfil',(-8,0,1.80),(0,0,.77),54,5.10),
+        ('perfil',(-8,0,.77),(0,0,.77),54,5.10),
         ('superior',(0,0,10.0),(0,0,0),54,6.10),
         ('dianteira',(0,8,.94),(0,0,.83),54,3.04),
         ('traseira',(0,-8,.94),(0,0,.83),54,3.04),
@@ -1133,7 +1562,10 @@ def prepare_previews(scene, quick):
 
 
 def render_previews(scene, folder, cameras):
+    width = scene.render.resolution_x
     for name in cameras:
+        scene.render.resolution_x = 1920 if width == 1440 and name == 'dianteira-34' else width
+        scene.render.resolution_y = round(scene.render.resolution_x*.625)
         scene.camera = bpy.data.objects[name]
         scene.render.filepath = str(folder / f'{name}.png')
         bpy.ops.render.render(write_still=True)

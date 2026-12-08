@@ -1,0 +1,1816 @@
+{
+ "formato": 1,
+ "descricao": "Travas (TRAVADO), alvos de pedidos (PENDENTE) e referências (INFORMATIVO) do Cronos MY2024. Valores em mm, salvo indicação. Chaves descritas em conferencia/README.md.",
+ "alvos": [
+  {
+   "id": "T-01",
+   "estado": "TRAVADO",
+   "descricao": "Comprimento da carroceria",
+   "chave": "cotas.comprimento_carroceria",
+   "alvo": 4364,
+   "tol": 2,
+   "fonte": "Ficha Fiat Drive 1.3 MT MY2024, p. 2"
+  },
+  {
+   "id": "T-02",
+   "estado": "TRAVADO",
+   "descricao": "Largura da carroceria",
+   "chave": "cotas.largura_carroceria",
+   "alvo": 1726,
+   "tol": 1,
+   "fonte": "Ficha Fiat Drive 1.3 MT MY2024, p. 2"
+  },
+  {
+   "id": "T-03",
+   "estado": "TRAVADO",
+   "descricao": "Largura sem retrovisores (nenhum acessório além da carroceria)",
+   "chave": "cotas.largura_sem_retrovisores",
+   "alvo": 1726,
+   "tol": 1,
+   "fonte": "Ficha Fiat Drive 1.3 MT MY2024, p. 2",
+   "nota": "A tampa do tanque passou 4,8 mm da carroceria na revisão 32. Ver P-10."
+  },
+  {
+   "id": "T-04",
+   "estado": "TRAVADO",
+   "descricao": "Altura sem antena",
+   "chave": "cotas.altura",
+   "alvo": 1511,
+   "tol": 1,
+   "fonte": "Ficha Fiat Drive 1.3 MT MY2024, p. 2"
+  },
+  {
+   "id": "T-05",
+   "estado": "TRAVADO",
+   "descricao": "Entre-eixos",
+   "chave": "cotas.entre_eixos",
+   "alvo": 2521,
+   "tol": 0.5,
+   "fonte": "Ficha Fiat Drive 1.3 MT MY2024, p. 2"
+  },
+  {
+   "id": "T-06",
+   "estado": "TRAVADO",
+   "descricao": "Bitola dianteira",
+   "chave": "cotas.bitola_dianteira",
+   "alvo": 1463,
+   "tol": 0.5,
+   "fonte": "Ficha Fiat Drive 1.3 MT MY2024, p. 2"
+  },
+  {
+   "id": "T-07",
+   "estado": "TRAVADO",
+   "descricao": "Bitola traseira",
+   "chave": "cotas.bitola_traseira",
+   "alvo": 1500,
+   "tol": 0.5,
+   "fonte": "Ficha Fiat Drive 1.3 MT MY2024, p. 2"
+  },
+  {
+   "id": "T-08",
+   "estado": "TRAVADO",
+   "descricao": "Balanço dianteiro",
+   "chave": "cotas.balanco_dianteiro",
+   "alvo": 843,
+   "tol": 2,
+   "fonte": "Manual Fiat 2023/2024 (60351682), H-8 e H-9"
+  },
+  {
+   "id": "T-09",
+   "estado": "TRAVADO",
+   "descricao": "Balanço traseiro",
+   "chave": "cotas.balanco_traseiro",
+   "alvo": 1000,
+   "tol": 2,
+   "fonte": "Manual Fiat 2023/2024 (60351682), H-8 e H-9"
+  },
+  {
+   "id": "T-10",
+   "estado": "TRAVADO",
+   "descricao": "Largura com retrovisores e repetidores",
+   "chave": "cotas.largura_retrovisores",
+   "alvo": 1980,
+   "tol": 3,
+   "fonte": "Manual Fiat 2023/2024 (60351682), H-8 e H-9"
+  },
+  {
+   "id": "T-11",
+   "estado": "TRAVADO",
+   "descricao": "Diâmetro do pneu 185/60 R15",
+   "chave": "cotas.pneu_diametro",
+   "alvo": 603,
+   "tol": 1.5,
+   "fonte": "Ficha Fiat Drive 1.3 MT MY2024, p. 2"
+  },
+  {
+   "id": "T-12",
+   "estado": "TRAVADO",
+   "descricao": "Largura do pneu",
+   "chave": "cotas.pneu_largura",
+   "alvo": 185,
+   "tol": 2,
+   "fonte": "Ficha Fiat Drive 1.3 MT MY2024, p. 2"
+  },
+  {
+   "id": "T-13",
+   "estado": "TRAVADO",
+   "descricao": "Altura do centro da roda dianteira",
+   "chave": "cotas.centro_roda_z",
+   "alvo": 301.5,
+   "tol": 1,
+   "fonte": "Raio do pneu da ficha"
+  },
+  {
+   "id": "T-14",
+   "estado": "TRAVADO",
+   "descricao": "Altura do centro da roda traseira",
+   "chave": "cotas.centro_roda_traseira_z",
+   "alvo": 301.5,
+   "tol": 1,
+   "fonte": "Raio do pneu da ficha"
+  },
+  {
+   "id": "T-15",
+   "estado": "TRAVADO",
+   "descricao": "Pneus apoiados no piso",
+   "chave": "cotas.piso_dos_pneus_z",
+   "alvo": 0,
+   "tol": 0.5,
+   "fonte": "Convenção do modelo"
+  },
+  {
+   "id": "T-16",
+   "estado": "TRAVADO",
+   "descricao": "Altura mínima do solo",
+   "chave": "cotas.vao_livre_minimo",
+   "alvo": 155,
+   "tol": 3,
+   "fonte": "Ficha Fiat Drive 1.3 MT MY2024, p. 2",
+   "nota": "Ver a decisão D-01 no P-17: onde fica o ponto mais baixo."
+  },
+  {
+   "id": "T-17",
+   "estado": "TRAVADO",
+   "descricao": "Cintura em planta (%)",
+   "chave": "cintura_planta_pct",
+   "min": 1.5,
+   "max": 3.0,
+   "fonte": "OS-HMI-3D-30, vista superior do desenho cotado (cerca de 2%)",
+   "nota": "Revisão 30: 2,42%. Revisão em andamento: 3,31%."
+  },
+  {
+   "id": "T-18",
+   "estado": "TRAVADO",
+   "descricao": "Silhueta em planta por estação (meia-largura máxima, mm)",
+   "serie": "silhueta|{u}",
+   "pontos": [
+    {
+     "u": 0.307,
+     "alvo": 852.2,
+     "tol": 2.5
+    },
+    {
+     "u": 0.332,
+     "alvo": 852.3,
+     "tol": 2.5
+    },
+    {
+     "u": 0.357,
+     "alvo": 851.5,
+     "tol": 2.5
+    },
+    {
+     "u": 0.382,
+     "alvo": 851.6,
+     "tol": 2.5
+    },
+    {
+     "u": 0.407,
+     "alvo": 851.6,
+     "tol": 2.5
+    },
+    {
+     "u": 0.432,
+     "alvo": 851.7,
+     "tol": 2.5
+    },
+    {
+     "u": 0.457,
+     "alvo": 851.9,
+     "tol": 2.5
+    },
+    {
+     "u": 0.482,
+     "alvo": 852.4,
+     "tol": 2.5
+    },
+    {
+     "u": 0.507,
+     "alvo": 853.0,
+     "tol": 2.5
+    },
+    {
+     "u": 0.532,
+     "alvo": 854.6,
+     "tol": 2.5
+    },
+    {
+     "u": 0.557,
+     "alvo": 857.0,
+     "tol": 2.5
+    },
+    {
+     "u": 0.582,
+     "alvo": 859.2,
+     "tol": 2.5
+    },
+    {
+     "u": 0.607,
+     "alvo": 861.2,
+     "tol": 2.5
+    },
+    {
+     "u": 0.632,
+     "min": 858.0,
+     "max": 863.0
+    },
+    {
+     "u": 0.657,
+     "min": 858.0,
+     "max": 863.0
+    },
+    {
+     "u": 0.682,
+     "min": 858.0,
+     "max": 863.0
+    },
+    {
+     "u": 0.707,
+     "min": 858.0,
+     "max": 863.0
+    },
+    {
+     "u": 0.732,
+     "min": 858.0,
+     "max": 863.0
+    },
+    {
+     "u": 0.757,
+     "min": 858.0,
+     "max": 863.0
+    },
+    {
+     "u": 0.782,
+     "min": 858.0,
+     "max": 863.0
+    },
+    {
+     "u": 0.807,
+     "min": 858.0,
+     "max": 863.0
+    },
+    {
+     "u": 0.832,
+     "min": 858.0,
+     "max": 863.0
+    },
+    {
+     "u": 0.857,
+     "min": 858.0,
+     "max": 863.0
+    },
+    {
+     "u": 0.882,
+     "min": 858.0,
+     "max": 863.0
+    },
+    {
+     "u": 0.907,
+     "min": 858.0,
+     "max": 863.0
+    },
+    {
+     "u": 0.932,
+     "min": 858.0,
+     "max": 863.0
+    },
+    {
+     "u": 0.957,
+     "min": 858.0,
+     "max": 863.0
+    },
+    {
+     "u": 0.982,
+     "min": 858.0,
+     "max": 863.0
+    },
+    {
+     "u": 1.007,
+     "min": 858.0,
+     "max": 863.0
+    },
+    {
+     "u": 1.032,
+     "min": 858.0,
+     "max": 863.0
+    },
+    {
+     "u": 1.057,
+     "alvo": 858.9,
+     "tol": 2.5
+    },
+    {
+     "u": 1.082,
+     "alvo": 857.0,
+     "tol": 2.5
+    },
+    {
+     "u": 1.107,
+     "alvo": 854.8,
+     "tol": 2.5
+    },
+    {
+     "u": 1.132,
+     "alvo": 852.1,
+     "tol": 2.5
+    },
+    {
+     "u": 1.157,
+     "alvo": 850.1,
+     "tol": 2.5
+    },
+    {
+     "u": 1.182,
+     "alvo": 849.0,
+     "tol": 2.5
+    },
+    {
+     "u": 1.207,
+     "alvo": 847.8,
+     "tol": 2.5
+    },
+    {
+     "u": 1.232,
+     "alvo": 846.6,
+     "tol": 2.5
+    },
+    {
+     "u": 1.257,
+     "alvo": 845.5,
+     "tol": 2.5
+    },
+    {
+     "u": 1.282,
+     "alvo": 844.6,
+     "tol": 1.5
+    },
+    {
+     "u": 1.307,
+     "alvo": 844.1,
+     "tol": 1.5
+    },
+    {
+     "u": 1.332,
+     "alvo": 843.6,
+     "tol": 1.5
+    },
+    {
+     "u": 1.357,
+     "alvo": 843.4,
+     "tol": 1.5
+    },
+    {
+     "u": 1.382,
+     "alvo": 843.5,
+     "tol": 1.5
+    },
+    {
+     "u": 1.407,
+     "alvo": 843.5,
+     "tol": 1.5
+    },
+    {
+     "u": 1.432,
+     "alvo": 843.4,
+     "tol": 1.5
+    },
+    {
+     "u": 1.457,
+     "alvo": 843.4,
+     "tol": 1.5
+    },
+    {
+     "u": 1.482,
+     "alvo": 843.3,
+     "tol": 1.5
+    },
+    {
+     "u": 1.507,
+     "alvo": 843.3,
+     "tol": 1.5
+    },
+    {
+     "u": 1.532,
+     "alvo": 843.2,
+     "tol": 1.5
+    },
+    {
+     "u": 1.557,
+     "alvo": 843.1,
+     "tol": 1.5
+    },
+    {
+     "u": 1.582,
+     "alvo": 843.0,
+     "tol": 1.5
+    },
+    {
+     "u": 1.607,
+     "alvo": 842.8,
+     "tol": 1.5
+    },
+    {
+     "u": 1.632,
+     "alvo": 842.7,
+     "tol": 1.5
+    },
+    {
+     "u": 1.657,
+     "alvo": 842.6,
+     "tol": 1.5
+    },
+    {
+     "u": 1.682,
+     "alvo": 842.5,
+     "tol": 1.5
+    },
+    {
+     "u": 1.707,
+     "alvo": 842.4,
+     "tol": 1.5
+    },
+    {
+     "u": 1.732,
+     "alvo": 842.3,
+     "tol": 1.5
+    },
+    {
+     "u": 1.757,
+     "alvo": 842.3,
+     "tol": 1.5
+    },
+    {
+     "u": 1.782,
+     "alvo": 842.2,
+     "tol": 1.5
+    },
+    {
+     "u": 1.807,
+     "alvo": 842.2,
+     "tol": 1.5
+    },
+    {
+     "u": 1.832,
+     "alvo": 842.1,
+     "tol": 1.5
+    },
+    {
+     "u": 1.857,
+     "alvo": 842.1,
+     "tol": 1.5
+    },
+    {
+     "u": 1.882,
+     "alvo": 842.1,
+     "tol": 1.5
+    },
+    {
+     "u": 1.907,
+     "alvo": 842.1,
+     "tol": 1.5
+    },
+    {
+     "u": 1.932,
+     "alvo": 842.1,
+     "tol": 1.5
+    },
+    {
+     "u": 1.957,
+     "alvo": 842.1,
+     "tol": 1.5
+    },
+    {
+     "u": 1.982,
+     "alvo": 842.2,
+     "tol": 1.5
+    },
+    {
+     "u": 2.007,
+     "alvo": 842.3,
+     "tol": 1.5
+    },
+    {
+     "u": 2.032,
+     "alvo": 842.3,
+     "tol": 1.5
+    },
+    {
+     "u": 2.057,
+     "alvo": 842.3,
+     "tol": 1.5
+    },
+    {
+     "u": 2.082,
+     "alvo": 842.3,
+     "tol": 1.5
+    },
+    {
+     "u": 2.107,
+     "alvo": 842.4,
+     "tol": 1.5
+    },
+    {
+     "u": 2.132,
+     "alvo": 842.4,
+     "tol": 1.5
+    },
+    {
+     "u": 2.157,
+     "alvo": 842.5,
+     "tol": 1.5
+    },
+    {
+     "u": 2.182,
+     "alvo": 842.8,
+     "tol": 1.5
+    },
+    {
+     "u": 2.207,
+     "alvo": 842.9,
+     "tol": 1.5
+    },
+    {
+     "u": 2.232,
+     "alvo": 843.1,
+     "tol": 1.5
+    },
+    {
+     "u": 2.257,
+     "alvo": 843.2,
+     "tol": 1.5
+    },
+    {
+     "u": 2.282,
+     "alvo": 843.4,
+     "tol": 1.5
+    },
+    {
+     "u": 2.307,
+     "alvo": 843.6,
+     "tol": 1.5
+    },
+    {
+     "u": 2.332,
+     "alvo": 843.7,
+     "tol": 1.5
+    },
+    {
+     "u": 2.357,
+     "alvo": 843.9,
+     "tol": 1.5
+    },
+    {
+     "u": 2.382,
+     "alvo": 844.2,
+     "tol": 1.5
+    },
+    {
+     "u": 2.407,
+     "alvo": 844.2,
+     "tol": 1.5
+    },
+    {
+     "u": 2.432,
+     "alvo": 844.4,
+     "tol": 1.5
+    },
+    {
+     "u": 2.457,
+     "alvo": 844.7,
+     "tol": 1.5
+    },
+    {
+     "u": 2.482,
+     "alvo": 844.9,
+     "tol": 1.5
+    },
+    {
+     "u": 2.507,
+     "alvo": 845.2,
+     "tol": 1.5
+    },
+    {
+     "u": 2.532,
+     "alvo": 845.5,
+     "tol": 1.5
+    },
+    {
+     "u": 2.557,
+     "alvo": 845.8,
+     "tol": 1.5
+    },
+    {
+     "u": 2.582,
+     "alvo": 846.0,
+     "tol": 1.5
+    },
+    {
+     "u": 2.607,
+     "alvo": 846.3,
+     "tol": 1.5
+    },
+    {
+     "u": 2.632,
+     "alvo": 846.6,
+     "tol": 1.5
+    },
+    {
+     "u": 2.657,
+     "alvo": 846.9,
+     "tol": 1.5
+    },
+    {
+     "u": 2.682,
+     "alvo": 847.1,
+     "tol": 1.5
+    },
+    {
+     "u": 2.707,
+     "alvo": 847.4,
+     "tol": 1.5
+    },
+    {
+     "u": 2.732,
+     "alvo": 847.7,
+     "tol": 1.5
+    },
+    {
+     "u": 2.757,
+     "alvo": 848.2,
+     "tol": 1.5
+    },
+    {
+     "u": 2.782,
+     "alvo": 848.6,
+     "tol": 1.5
+    },
+    {
+     "u": 2.807,
+     "alvo": 849.0,
+     "tol": 2.5
+    },
+    {
+     "u": 2.832,
+     "alvo": 849.3,
+     "tol": 2.5
+    },
+    {
+     "u": 2.857,
+     "alvo": 849.4,
+     "tol": 2.5
+    },
+    {
+     "u": 2.882,
+     "alvo": 849.4,
+     "tol": 2.5
+    },
+    {
+     "u": 2.907,
+     "alvo": 849.5,
+     "tol": 2.5
+    },
+    {
+     "u": 2.932,
+     "alvo": 849.6,
+     "tol": 2.5
+    },
+    {
+     "u": 2.957,
+     "alvo": 849.8,
+     "tol": 2.5
+    },
+    {
+     "u": 2.982,
+     "alvo": 849.9,
+     "tol": 2.5
+    },
+    {
+     "u": 3.007,
+     "alvo": 850.1,
+     "tol": 2.5
+    },
+    {
+     "u": 3.032,
+     "alvo": 850.4,
+     "tol": 2.5
+    },
+    {
+     "u": 3.057,
+     "alvo": 850.8,
+     "tol": 2.5
+    },
+    {
+     "u": 3.082,
+     "alvo": 852.2,
+     "tol": 2.5
+    },
+    {
+     "u": 3.107,
+     "alvo": 854.4,
+     "tol": 2.5
+    },
+    {
+     "u": 3.132,
+     "alvo": 856.4,
+     "tol": 2.5
+    },
+    {
+     "u": 3.157,
+     "alvo": 858.4,
+     "tol": 2.5
+    },
+    {
+     "u": 3.182,
+     "alvo": 859.6,
+     "tol": 2.5
+    },
+    {
+     "u": 3.207,
+     "alvo": 861.5,
+     "tol": 2.5
+    },
+    {
+     "u": 3.232,
+     "min": 858.0,
+     "max": 863.0
+    },
+    {
+     "u": 3.257,
+     "min": 858.0,
+     "max": 863.0
+    },
+    {
+     "u": 3.282,
+     "min": 858.0,
+     "max": 863.0
+    },
+    {
+     "u": 3.307,
+     "min": 858.0,
+     "max": 863.0
+    },
+    {
+     "u": 3.332,
+     "min": 858.0,
+     "max": 863.0
+    },
+    {
+     "u": 3.357,
+     "min": 858.0,
+     "max": 863.0
+    },
+    {
+     "u": 3.382,
+     "min": 858.0,
+     "max": 863.0
+    },
+    {
+     "u": 3.407,
+     "min": 858.0,
+     "max": 863.0
+    },
+    {
+     "u": 3.432,
+     "min": 858.0,
+     "max": 863.0
+    },
+    {
+     "u": 3.457,
+     "min": 858.0,
+     "max": 863.0
+    },
+    {
+     "u": 3.482,
+     "min": 858.0,
+     "max": 863.0
+    },
+    {
+     "u": 3.507,
+     "min": 858.0,
+     "max": 863.0
+    },
+    {
+     "u": 3.532,
+     "min": 858.0,
+     "max": 863.0
+    },
+    {
+     "u": 3.557,
+     "min": 858.0,
+     "max": 863.0
+    },
+    {
+     "u": 3.582,
+     "alvo": 862.5,
+     "tol": 2.5
+    },
+    {
+     "u": 3.607,
+     "alvo": 862.1,
+     "tol": 2.5
+    },
+    {
+     "u": 3.632,
+     "alvo": 860.7,
+     "tol": 2.5
+    },
+    {
+     "u": 3.657,
+     "alvo": 859.3,
+     "tol": 2.5
+    },
+    {
+     "u": 3.682,
+     "alvo": 857.3,
+     "tol": 2.5
+    },
+    {
+     "u": 3.707,
+     "alvo": 856.2,
+     "tol": 2.5
+    },
+    {
+     "u": 3.732,
+     "alvo": 855.8,
+     "tol": 2.5
+    },
+    {
+     "u": 3.757,
+     "alvo": 855.3,
+     "tol": 2.5
+    },
+    {
+     "u": 3.782,
+     "alvo": 854.9,
+     "tol": 2.5
+    },
+    {
+     "u": 3.807,
+     "alvo": 854.5,
+     "tol": 2.5
+    },
+    {
+     "u": 3.832,
+     "alvo": 854.2,
+     "tol": 2.5
+    },
+    {
+     "u": 3.857,
+     "alvo": 853.5,
+     "tol": 2.5
+    },
+    {
+     "u": 3.882,
+     "alvo": 852.9,
+     "tol": 2.5
+    },
+    {
+     "u": 3.907,
+     "alvo": 852.3,
+     "tol": 2.5
+    },
+    {
+     "u": 3.932,
+     "alvo": 852.9,
+     "tol": 2.5
+    },
+    {
+     "u": 3.957,
+     "alvo": 855.4,
+     "tol": 2.5
+    },
+    {
+     "u": 3.982,
+     "alvo": 849.7,
+     "tol": 2.5
+    },
+    {
+     "u": 4.007,
+     "alvo": 848.4,
+     "tol": 2.5
+    },
+    {
+     "u": 4.032,
+     "alvo": 848.0,
+     "tol": 2.5
+    },
+    {
+     "u": 4.057,
+     "alvo": 842.4,
+     "tol": 2.5
+    },
+    {
+     "u": 4.082,
+     "alvo": 835.2,
+     "tol": 2.5
+    }
+   ],
+   "fonte": "Revisão 30 (OS-HMI-3D-30), última silhueta aprovada",
+   "nota": "Portas: valor da revisão 30 ± 1,5 mm. Topos dos arcos: 858 a 863 mm. Transições: ± 2,5 mm."
+  },
+  {
+   "id": "T-19",
+   "estado": "TRAVADO",
+   "descricao": "Simetria entre os lados (mm)",
+   "chave": "simetria",
+   "max": 1.5,
+   "fonte": "Modelo simétrico, sem emblemas e tampa do tanque"
+  },
+  {
+   "id": "T-20a",
+   "estado": "TRAVADO",
+   "descricao": "Caixa de roda dianteira, raio a -80°",
+   "chave": "arco|dianteira|-80",
+   "alvo": 352.0,
+   "tol": 4,
+   "fonte": "Fotos 826312 e MY26 conferem (OS-HMI-3D-35)"
+  },
+  {
+   "id": "T-20b",
+   "estado": "TRAVADO",
+   "descricao": "Caixa de roda dianteira, raio a -40°",
+   "chave": "arco|dianteira|-40",
+   "alvo": 364.0,
+   "tol": 4,
+   "fonte": "Fotos 826312 e MY26 conferem (OS-HMI-3D-35)"
+  },
+  {
+   "id": "T-20c",
+   "estado": "TRAVADO",
+   "descricao": "Caixa de roda dianteira, raio a 0°",
+   "chave": "arco|dianteira|0",
+   "alvo": 372.0,
+   "tol": 4,
+   "fonte": "Fotos 826312 e MY26 conferem (OS-HMI-3D-35)"
+  },
+  {
+   "id": "T-20d",
+   "estado": "TRAVADO",
+   "descricao": "Caixa de roda dianteira, raio a 40°",
+   "chave": "arco|dianteira|40",
+   "alvo": 362.0,
+   "tol": 4,
+   "fonte": "Fotos 826312 e MY26 conferem (OS-HMI-3D-35)"
+  },
+  {
+   "id": "T-20e",
+   "estado": "TRAVADO",
+   "descricao": "Caixa de roda dianteira, raio a 80°",
+   "chave": "arco|dianteira|80",
+   "alvo": 350.0,
+   "tol": 4,
+   "fonte": "Fotos 826312 e MY26 conferem (OS-HMI-3D-35)"
+  },
+  {
+   "id": "T-21a",
+   "estado": "TRAVADO",
+   "descricao": "Lisura da lateral E ao longo de u: maior convexidade (mm, corda de ±25 mm)",
+   "chave": "lisura|u|convexo",
+   "max": 3.0,
+   "fonte": "OS-HMI-3D-37: medição na grade da seção lisura. Revisão 30: 1,32 / -0,67 / -0,76 mm. Revisão 35: 1,35 / -2,75 / -3,23 mm. Revisão 36: 7,70 / -8,58 / -8,58 mm, com dobras visíveis em luz rasante.",
+   "nota": "Sem dobras nem sulcos na pintura da lateral E. Uma feição real que exceda o limite, sustentada por foto, precisa de pedido e de revisão da trava pelo revisor."
+  },
+  {
+   "id": "T-21b",
+   "estado": "TRAVADO",
+   "descricao": "Lisura da lateral E ao longo de u: maior concavidade (mm, corda de ±25 mm)",
+   "chave": "lisura|u|concavo",
+   "min": -3.0,
+   "fonte": "OS-HMI-3D-37: medição na grade da seção lisura. Revisão 30: 1,32 / -0,67 / -0,76 mm. Revisão 35: 1,35 / -2,75 / -3,23 mm. Revisão 36: 7,70 / -8,58 / -8,58 mm, com dobras visíveis em luz rasante.",
+   "nota": "Sem dobras nem sulcos na pintura da lateral E. Uma feição real que exceda o limite, sustentada por foto, precisa de pedido e de revisão da trava pelo revisor."
+  },
+  {
+   "id": "T-21c",
+   "estado": "TRAVADO",
+   "descricao": "Lisura da lateral E ao longo de z: maior concavidade (mm, corda de ±20 mm)",
+   "chave": "lisura|z|concavo",
+   "min": -3.0,
+   "fonte": "OS-HMI-3D-37: medição na grade da seção lisura. Revisão 30: 1,32 / -0,67 / -0,76 mm. Revisão 35: 1,35 / -2,75 / -3,23 mm. Revisão 36: 7,70 / -8,58 / -8,58 mm, com dobras visíveis em luz rasante.",
+   "nota": "Sem dobras nem sulcos na pintura da lateral E. Uma feição real que exceda o limite, sustentada por foto, precisa de pedido e de revisão da trava pelo revisor."
+  },
+  {
+   "id": "A-10a",
+   "estado": "PENDENTE",
+   "pedido": "P-10",
+   "descricao": "Comprimento sem placa (junta da tampa dentro da carroceria)",
+   "chave": "cotas.comprimento_sem_placa",
+   "alvo": 4364,
+   "tol": 1,
+   "fonte": "Ficha Fiat Drive 1.3 MT MY2024, p. 2"
+  },
+  {
+   "id": "A-13a",
+   "estado": "PENDENTE",
+   "pedido": "P-13",
+   "descricao": "Altura da linha de caráter (mm)",
+   "serie": "perfil|{u}|z_linha",
+   "pontos": [
+    {
+     "u": 1.4,
+     "alvo": 892,
+     "tol": 8
+    },
+    {
+     "u": 1.6,
+     "alvo": 905,
+     "tol": 8
+    },
+    {
+     "u": 1.8,
+     "alvo": 920,
+     "tol": 8
+    },
+    {
+     "u": 2.0,
+     "alvo": 931,
+     "tol": 8
+    },
+    {
+     "u": 2.5,
+     "alvo": 960,
+     "tol": 8
+    },
+    {
+     "u": 2.6,
+     "alvo": 966,
+     "tol": 8
+    },
+    {
+     "u": 2.8,
+     "alvo": 975,
+     "tol": 8
+    },
+    {
+     "u": 3.2,
+     "alvo": 988,
+     "tol": 8
+    },
+    {
+     "u": 3.4,
+     "alvo": 997,
+     "tol": 8
+    },
+    {
+     "u": 3.6,
+     "alvo": 1002,
+     "tol": 8
+    }
+   ],
+   "fonte": "826312 e Viasul, câmera reconstruída, sem desconto (OS-HMI-3D-35)",
+   "notas": [
+    "Estação 2,40 trocada por 2,50 (alvo 960, interpolado entre 955 e 966): em 2,40 a fresta da coluna B corta o perfil da Lateral E acima de z 0,955 (topo_da_peca 955 em r30, r32 e WIP)."
+   ]
+  },
+  {
+   "id": "A-13b",
+   "estado": "PENDENTE",
+   "pedido": "P-13",
+   "descricao": "Queda da lateral em 40 mm na linha (mm)",
+   "serie": "perfil|{u}|queda_40",
+   "pontos": [
+    {
+     "u": 1.4,
+     "min": 6,
+     "max": 10
+    },
+    {
+     "u": 1.6,
+     "min": 6,
+     "max": 10
+    },
+    {
+     "u": 1.8,
+     "min": 6,
+     "max": 10
+    },
+    {
+     "u": 2.0,
+     "min": 6,
+     "max": 10
+    },
+    {
+     "u": 2.5,
+     "min": 6,
+     "max": 10
+    },
+    {
+     "u": 2.6,
+     "min": 6,
+     "max": 10
+    },
+    {
+     "u": 2.8,
+     "min": 6,
+     "max": 10
+    },
+    {
+     "u": 3.2,
+     "min": 6,
+     "max": 10
+    },
+    {
+     "u": 3.4,
+     "min": 6,
+     "max": 10
+    },
+    {
+     "u": 3.6,
+     "min": 6,
+     "max": 10
+    }
+   ],
+   "fonte": "P-11 (estimativa)"
+  },
+  {
+   "id": "A-13c",
+   "estado": "PENDENTE",
+   "pedido": "P-13",
+   "descricao": "Inclinação logo acima da linha (dw/dz de +10 a +35 mm)",
+   "serie": "perfil|{u}|inclinacao_acima",
+   "pontos": [
+    {
+     "u": 1.4,
+     "min": -0.5,
+     "max": -0.25
+    },
+    {
+     "u": 1.6,
+     "min": -0.5,
+     "max": -0.25
+    },
+    {
+     "u": 1.8,
+     "min": -0.5,
+     "max": -0.25
+    },
+    {
+     "u": 2.0,
+     "min": -0.5,
+     "max": -0.25
+    },
+    {
+     "u": 2.5,
+     "min": -0.5,
+     "max": -0.25
+    },
+    {
+     "u": 2.6,
+     "min": -0.5,
+     "max": -0.25
+    },
+    {
+     "u": 2.8,
+     "min": -0.5,
+     "max": -0.25
+    },
+    {
+     "u": 3.2,
+     "min": -0.5,
+     "max": -0.25
+    },
+    {
+     "u": 3.4,
+     "min": -0.5,
+     "max": -0.25
+    },
+    {
+     "u": 3.6,
+     "min": -0.5,
+     "max": -0.25
+    }
+   ],
+   "fonte": "Faixa clara acima da linha nas fotos; ombro da revisão 32 (-0,26 a -0,40)"
+  },
+  {
+   "id": "A-13d",
+   "estado": "PENDENTE",
+   "pedido": "P-13",
+   "descricao": "Sem faixa quase vertical acima da linha (inclinação menos negativa até o topo)",
+   "serie": "perfil|{u}|inclinacao_minima_acima",
+   "pontos": [
+    {
+     "u": 1.4,
+     "max": -0.12
+    },
+    {
+     "u": 1.6,
+     "max": -0.12
+    },
+    {
+     "u": 1.8,
+     "max": -0.12
+    },
+    {
+     "u": 2.0,
+     "max": -0.12
+    },
+    {
+     "u": 2.5,
+     "max": -0.12
+    },
+    {
+     "u": 2.6,
+     "max": -0.12
+    },
+    {
+     "u": 2.8,
+     "max": -0.12
+    },
+    {
+     "u": 3.2,
+     "max": -0.12
+    },
+    {
+     "u": 3.4,
+     "max": -0.12
+    },
+    {
+     "u": 3.6,
+     "max": -0.12
+    }
+   ],
+   "fonte": "Revisão em andamento: -0,01 a -0,08 (faixa vertical que cria a segunda linha)"
+  },
+  {
+   "id": "A-13e",
+   "estado": "PENDENTE",
+   "pedido": "P-13",
+   "descricao": "Segunda convexidade acima da linha (1/m)",
+   "serie": "perfil|{u}|segunda_convexidade",
+   "pontos": [
+    {
+     "u": 1.4,
+     "max": 6
+    },
+    {
+     "u": 1.6,
+     "max": 6
+    },
+    {
+     "u": 1.8,
+     "max": 6
+    },
+    {
+     "u": 2.0,
+     "max": 6
+    },
+    {
+     "u": 2.5,
+     "max": 6
+    },
+    {
+     "u": 2.6,
+     "max": 6
+    },
+    {
+     "u": 2.8,
+     "max": 6
+    },
+    {
+     "u": 3.2,
+     "max": 6
+    },
+    {
+     "u": 3.4,
+     "max": 6
+    },
+    {
+     "u": 3.6,
+     "max": 6
+    }
+   ],
+   "fonte": "Revisão em andamento: 5 a 20; revisão 32: 2,5 a 5,7"
+  },
+  {
+   "id": "A-13f",
+   "estado": "PENDENTE",
+   "pedido": "P-13",
+   "descricao": "Linha nítida (curvatura no vinco, 1/m)",
+   "serie": "perfil|{u}|curvatura_linha",
+   "pontos": [
+    {
+     "u": 1.4,
+     "max": -30
+    },
+    {
+     "u": 1.6,
+     "max": -30
+    },
+    {
+     "u": 1.8,
+     "max": -30
+    },
+    {
+     "u": 2.0,
+     "max": -30
+    },
+    {
+     "u": 2.5,
+     "max": -30
+    },
+    {
+     "u": 2.6,
+     "max": -30
+    },
+    {
+     "u": 2.8,
+     "max": -30
+    },
+    {
+     "u": 3.2,
+     "max": -30
+    },
+    {
+     "u": 3.4,
+     "max": -30
+    },
+    {
+     "u": 3.6,
+     "max": -30
+    }
+   ],
+   "fonte": "Transição nítida nas fotos"
+  },
+  {
+   "id": "A-14E1",
+   "estado": "PENDENTE",
+   "pedido": "P-14",
+   "descricao": "Maçaneta dianteira E: centro em u (mm)",
+   "chave": "peca|Maçaneta dianteira E|centro_u",
+   "alvo": 2158,
+   "tol": 6,
+   "fonte": "826312 e Viasul"
+  },
+  {
+   "id": "A-14E2",
+   "estado": "PENDENTE",
+   "pedido": "P-14",
+   "descricao": "Maçaneta dianteira E: comprimento (mm)",
+   "chave": "peca|Maçaneta dianteira E|comprimento_u",
+   "alvo": 247,
+   "tol": 8,
+   "fonte": "826312 e Viasul"
+  },
+  {
+   "id": "A-14E3",
+   "estado": "PENDENTE",
+   "pedido": "P-14",
+   "descricao": "Maçaneta dianteira E: centro em z (mm)",
+   "chave": "peca|Maçaneta dianteira E|centro_z",
+   "alvo": 933,
+   "tol": 8,
+   "fonte": "826312 e Viasul"
+  },
+  {
+   "id": "A-14E4",
+   "estado": "PENDENTE",
+   "pedido": "P-14",
+   "descricao": "Maçaneta traseira E: centro em u (mm)",
+   "chave": "peca|Maçaneta traseira E|centro_u",
+   "alvo": 3091,
+   "tol": 6,
+   "fonte": "826312 e Viasul"
+  },
+  {
+   "id": "A-14E5",
+   "estado": "PENDENTE",
+   "pedido": "P-14",
+   "descricao": "Maçaneta traseira E: comprimento (mm)",
+   "chave": "peca|Maçaneta traseira E|comprimento_u",
+   "alvo": 245,
+   "tol": 8,
+   "fonte": "826312 e Viasul"
+  },
+  {
+   "id": "A-14E6",
+   "estado": "PENDENTE",
+   "pedido": "P-14",
+   "descricao": "Maçaneta traseira E: centro em z (mm)",
+   "chave": "peca|Maçaneta traseira E|centro_z",
+   "alvo": 970,
+   "tol": 8,
+   "fonte": "826312 e Viasul"
+  },
+  {
+   "id": "A-14D1",
+   "estado": "PENDENTE",
+   "pedido": "P-14",
+   "descricao": "Maçaneta dianteira D: centro em u (mm)",
+   "chave": "peca|Maçaneta dianteira D|centro_u",
+   "alvo": 2158,
+   "tol": 6,
+   "fonte": "826312 e Viasul"
+  },
+  {
+   "id": "A-14D2",
+   "estado": "PENDENTE",
+   "pedido": "P-14",
+   "descricao": "Maçaneta dianteira D: comprimento (mm)",
+   "chave": "peca|Maçaneta dianteira D|comprimento_u",
+   "alvo": 247,
+   "tol": 8,
+   "fonte": "826312 e Viasul"
+  },
+  {
+   "id": "A-14D3",
+   "estado": "PENDENTE",
+   "pedido": "P-14",
+   "descricao": "Maçaneta dianteira D: centro em z (mm)",
+   "chave": "peca|Maçaneta dianteira D|centro_z",
+   "alvo": 933,
+   "tol": 8,
+   "fonte": "826312 e Viasul"
+  },
+  {
+   "id": "A-14D4",
+   "estado": "PENDENTE",
+   "pedido": "P-14",
+   "descricao": "Maçaneta traseira D: centro em u (mm)",
+   "chave": "peca|Maçaneta traseira D|centro_u",
+   "alvo": 3091,
+   "tol": 6,
+   "fonte": "826312 e Viasul"
+  },
+  {
+   "id": "A-14D5",
+   "estado": "PENDENTE",
+   "pedido": "P-14",
+   "descricao": "Maçaneta traseira D: comprimento (mm)",
+   "chave": "peca|Maçaneta traseira D|comprimento_u",
+   "alvo": 245,
+   "tol": 8,
+   "fonte": "826312 e Viasul"
+  },
+  {
+   "id": "A-14D6",
+   "estado": "PENDENTE",
+   "pedido": "P-14",
+   "descricao": "Maçaneta traseira D: centro em z (mm)",
+   "chave": "peca|Maçaneta traseira D|centro_z",
+   "alvo": 970,
+   "tol": 8,
+   "fonte": "826312 e Viasul"
+  },
+  {
+   "id": "A-15b4",
+   "estado": "PENDENTE",
+   "pedido": "P-15",
+   "descricao": "Junta da coluna B (traseira da porta dianteira) em z = 0.40",
+   "chave": "junta|Porta dianteira · junta E|0.40|2300",
+   "alvo": 2259,
+   "tol": 6,
+   "fonte": "826312 e Viasul, linhas finas"
+  },
+  {
+   "id": "A-15b5",
+   "estado": "PENDENTE",
+   "pedido": "P-15",
+   "descricao": "Junta da coluna B (traseira da porta dianteira) em z = 0.50",
+   "chave": "junta|Porta dianteira · junta E|0.50|2300",
+   "alvo": 2268,
+   "tol": 6,
+   "fonte": "826312 e Viasul, linhas finas"
+  },
+  {
+   "id": "A-15b6",
+   "estado": "PENDENTE",
+   "pedido": "P-15",
+   "descricao": "Junta da coluna B (traseira da porta dianteira) em z = 0.60",
+   "chave": "junta|Porta dianteira · junta E|0.60|2300",
+   "alvo": 2284,
+   "tol": 6,
+   "fonte": "826312 e Viasul, linhas finas"
+  },
+  {
+   "id": "A-15b7",
+   "estado": "PENDENTE",
+   "pedido": "P-15",
+   "descricao": "Junta da coluna B (traseira da porta dianteira) em z = 0.70",
+   "chave": "junta|Porta dianteira · junta E|0.70|2300",
+   "alvo": 2296,
+   "tol": 6,
+   "fonte": "826312 e Viasul, linhas finas"
+  },
+  {
+   "id": "A-15b8",
+   "estado": "PENDENTE",
+   "pedido": "P-15",
+   "descricao": "Junta da coluna B (traseira da porta dianteira) em z = 0.80",
+   "chave": "junta|Porta dianteira · junta E|0.80|2300",
+   "alvo": 2306,
+   "tol": 6,
+   "fonte": "826312 e Viasul, linhas finas"
+  },
+  {
+   "id": "A-15b9",
+   "estado": "PENDENTE",
+   "pedido": "P-15",
+   "descricao": "Junta da coluna B (traseira da porta dianteira) em z = 0.90",
+   "chave": "junta|Porta dianteira · junta E|0.90|2300",
+   "alvo": 2317,
+   "tol": 6,
+   "fonte": "826312 e Viasul, linhas finas"
+  },
+  {
+   "id": "A-15b0",
+   "estado": "PENDENTE",
+   "pedido": "P-15",
+   "descricao": "Junta da coluna B (traseira da porta dianteira) em z = 1.00",
+   "chave": "junta|Porta dianteira · junta E|1.00|2300",
+   "alvo": 2333,
+   "tol": 6,
+   "fonte": "826312 e Viasul, linhas finas"
+  },
+  {
+   "id": "A-15t6",
+   "estado": "PENDENTE",
+   "pedido": "P-15",
+   "descricao": "Borda traseira da porta traseira em z = 0.60",
+   "chave": "junta|Porta traseira · junta E|0.60|3150",
+   "alvo": 3050,
+   "tol": 8,
+   "fonte": "826312 e Viasul, linhas finas"
+  },
+  {
+   "id": "A-15t7",
+   "estado": "PENDENTE",
+   "pedido": "P-15",
+   "descricao": "Borda traseira da porta traseira em z = 0.70",
+   "chave": "junta|Porta traseira · junta E|0.70|3150",
+   "alvo": 3131,
+   "tol": 8,
+   "fonte": "826312 e Viasul, linhas finas"
+  },
+  {
+   "id": "A-15t8",
+   "estado": "PENDENTE",
+   "pedido": "P-15",
+   "descricao": "Borda traseira da porta traseira em z = 0.80",
+   "chave": "junta|Porta traseira · junta E|0.80|3150",
+   "alvo": 3196,
+   "tol": 8,
+   "fonte": "826312 e Viasul, linhas finas"
+  },
+  {
+   "id": "A-15t9",
+   "estado": "PENDENTE",
+   "pedido": "P-15",
+   "descricao": "Borda traseira da porta traseira em z = 0.90",
+   "chave": "junta|Porta traseira · junta E|0.90|3150",
+   "alvo": 3246,
+   "tol": 8,
+   "fonte": "826312 e Viasul, linhas finas"
+  },
+  {
+   "id": "A-15t0",
+   "estado": "PENDENTE",
+   "pedido": "P-15",
+   "descricao": "Borda traseira da porta traseira em z = 1.00",
+   "chave": "junta|Porta traseira · junta E|1.00|3150",
+   "alvo": 3292,
+   "tol": 8,
+   "fonte": "826312 e Viasul, linhas finas"
+  },
+  {
+   "id": "A-15f5",
+   "estado": "PENDENTE",
+   "pedido": "P-15",
+   "descricao": "Borda da frente da porta dianteira em z = 0.50",
+   "chave": "junta|Porta dianteira · junta E|0.50|1300",
+   "alvo": 1310,
+   "tol": 5,
+   "fonte": "826312 e Viasul, linhas finas"
+  },
+  {
+   "id": "A-15f7",
+   "estado": "PENDENTE",
+   "pedido": "P-15",
+   "descricao": "Borda da frente da porta dianteira em z = 0.70",
+   "chave": "junta|Porta dianteira · junta E|0.70|1300",
+   "alvo": 1296,
+   "tol": 5,
+   "fonte": "826312 e Viasul, linhas finas"
+  },
+  {
+   "id": "A-15f9",
+   "estado": "PENDENTE",
+   "pedido": "P-15",
+   "descricao": "Borda da frente da porta dianteira em z = 0.90",
+   "chave": "junta|Porta dianteira · junta E|0.90|1300",
+   "alvo": 1294,
+   "tol": 5,
+   "fonte": "826312 e Viasul, linhas finas"
+  },
+  {
+   "id": "A-16-80",
+   "estado": "PENDENTE",
+   "pedido": "P-16",
+   "descricao": "Caixa de roda traseira, raio a -80° (mm)",
+   "chave": "arco|traseira|-80",
+   "alvo": 354.0,
+   "tol": 6,
+   "fonte": "826312, Viasul e MY26: +10 mm"
+  },
+  {
+   "id": "A-16-60",
+   "estado": "PENDENTE",
+   "pedido": "P-16",
+   "descricao": "Caixa de roda traseira, raio a -60° (mm)",
+   "chave": "arco|traseira|-60",
+   "alvo": 368.0,
+   "tol": 6,
+   "fonte": "826312, Viasul e MY26: +20 mm"
+  },
+  {
+   "id": "A-16-40",
+   "estado": "PENDENTE",
+   "pedido": "P-16",
+   "descricao": "Caixa de roda traseira, raio a -40° (mm)",
+   "chave": "arco|traseira|-40",
+   "alvo": 387.0,
+   "tol": 6,
+   "fonte": "826312, Viasul e MY26: +33 mm"
+  },
+  {
+   "id": "A-16-20",
+   "estado": "PENDENTE",
+   "pedido": "P-16",
+   "descricao": "Caixa de roda traseira, raio a -20° (mm)",
+   "chave": "arco|traseira|-20",
+   "alvo": 391.0,
+   "tol": 6,
+   "fonte": "826312, Viasul e MY26: +31 mm"
+  },
+  {
+   "id": "A-16+0",
+   "estado": "PENDENTE",
+   "pedido": "P-16",
+   "descricao": "Caixa de roda traseira, raio a 0° (mm)",
+   "chave": "arco|traseira|0",
+   "alvo": 393.0,
+   "tol": 6,
+   "fonte": "826312, Viasul e MY26: +31 mm"
+  },
+  {
+   "id": "A-16+20",
+   "estado": "PENDENTE",
+   "pedido": "P-16",
+   "descricao": "Caixa de roda traseira, raio a 20° (mm)",
+   "chave": "arco|traseira|20",
+   "alvo": 391.0,
+   "tol": 6,
+   "fonte": "826312, Viasul e MY26: +31 mm"
+  },
+  {
+   "id": "A-16+40",
+   "estado": "PENDENTE",
+   "pedido": "P-16",
+   "descricao": "Caixa de roda traseira, raio a 40° (mm)",
+   "chave": "arco|traseira|40",
+   "alvo": 387.0,
+   "tol": 6,
+   "fonte": "826312, Viasul e MY26: +33 mm"
+  },
+  {
+   "id": "A-16+60",
+   "estado": "PENDENTE",
+   "pedido": "P-16",
+   "descricao": "Caixa de roda traseira, raio a 60° (mm)",
+   "chave": "arco|traseira|60",
+   "alvo": 368.0,
+   "tol": 6,
+   "fonte": "826312, Viasul e MY26: +20 mm"
+  },
+  {
+   "id": "A-16+80",
+   "estado": "PENDENTE",
+   "pedido": "P-16",
+   "descricao": "Caixa de roda traseira, raio a 80° (mm)",
+   "chave": "arco|traseira|80",
+   "alvo": 354.0,
+   "tol": 6,
+   "fonte": "826312, Viasul e MY26: +10 mm"
+  },
+  {
+   "id": "A-17a1.6",
+   "estado": "PENDENTE",
+   "pedido": "P-17",
+   "descricao": "Borda inferior da lateral (x = -0,80) em u = 1.6",
+   "chave": "fundo|-0.8|1.6",
+   "min": 245,
+   "max": 262,
+   "fonte": "826312: fundo visível começa em z = 0,242 a 0,261"
+  },
+  {
+   "id": "A-17a2.0",
+   "estado": "PENDENTE",
+   "pedido": "P-17",
+   "descricao": "Borda inferior da lateral (x = -0,80) em u = 2.0",
+   "chave": "fundo|-0.8|2.0",
+   "min": 245,
+   "max": 262,
+   "fonte": "826312: fundo visível começa em z = 0,242 a 0,261"
+  },
+  {
+   "id": "A-17a2.4",
+   "estado": "PENDENTE",
+   "pedido": "P-17",
+   "descricao": "Borda inferior da lateral (x = -0,80) em u = 2.4",
+   "chave": "fundo|-0.8|2.4",
+   "min": 245,
+   "max": 262,
+   "fonte": "826312: fundo visível começa em z = 0,242 a 0,261"
+  },
+  {
+   "id": "A-17a2.8",
+   "estado": "PENDENTE",
+   "pedido": "P-17",
+   "descricao": "Borda inferior da lateral (x = -0,80) em u = 2.8",
+   "chave": "fundo|-0.8|2.8",
+   "min": 245,
+   "max": 262,
+   "fonte": "826312: fundo visível começa em z = 0,242 a 0,261"
+  },
+  {
+   "id": "A-18a",
+   "estado": "INFORMATIVO",
+   "pedido": "P-18",
+   "descricao": "Ângulo de entrada (ficha do CVT)",
+   "chave": "cotas.angulo_entrada_graus",
+   "min": 17.5,
+   "fonte": "Ficha FCA do Cronos 1.3 CVT, p. 21: 18,7°. Outra versão; só referência."
+  },
+  {
+   "id": "A-18b",
+   "estado": "INFORMATIVO",
+   "pedido": "P-18",
+   "descricao": "Ângulo de saída (ficha do CVT)",
+   "chave": "cotas.angulo_saida_graus",
+   "min": 21.0,
+   "fonte": "Ficha FCA do Cronos 1.3 CVT, p. 21: 22,5°. Outra versão; só referência."
+  },
+  {
+   "id": "A-19a",
+   "estado": "PENDENTE",
+   "pedido": "P-19",
+   "descricao": "Linha da janela (fim da pintura da porta, mm)",
+   "serie": "janela|{u}",
+   "pontos": [
+    {
+     "u": 1.6,
+     "alvo": 985.0,
+     "tol": 6
+    },
+    {
+     "u": 2.0,
+     "alvo": 1015.0,
+     "tol": 6
+    },
+    {
+     "u": 2.5,
+     "alvo": 1051.5,
+     "tol": 6
+    },
+    {
+     "u": 2.6,
+     "alvo": 1056.0,
+     "tol": 6
+    },
+    {
+     "u": 2.8,
+     "alvo": 1069.0,
+     "tol": 6
+    },
+    {
+     "u": 3.0,
+     "alvo": 1091.0,
+     "tol": 6
+    }
+   ],
+   "fonte": "826312, Viasul e MY26: diferença foto - modelo na borda renderizada, aplicada à geometria",
+   "notas": [
+    "Estação 2,40 trocada por 2,50 (alvo = 1039.0 + 12,5, média dos Δ de 2,40 e 2,60): em 2,40 a fresta da coluna B corta a pintura da porta (961 contra 1015 em 2,00 e 1042 em 2,60)."
+   ]
+  }
+ ]
+}
