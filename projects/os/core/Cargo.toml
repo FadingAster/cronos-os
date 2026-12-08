@@ -2,4 +2,9 @@
 name = "cronos-core"
 version = "0.1.0"
 edition = "2021"
+rust-version = "1.75"
 publish = false
+
+[dependencies]
+# Versões travadas no Cargo.lock para compilar com o Rust 1.75 do Ubuntu 24.04.
+zbus = "4.0.1"
