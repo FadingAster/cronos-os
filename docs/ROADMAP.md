@@ -1,5 +1,22 @@
 # Roadmap e pesquisa
 
+## Prioridade vigente — interfaces primeiro (07/12/2026)
+
+**Decisão aprovada pelo proprietário:** primeiro planejar quais telas existem e o que cada uma contém, aprovar componentes e composição; só depois discutir e executar a implementação. A sequência de marcos abaixo desta seção, que começava por IPC/uptime, fica como histórico e lista de verificações técnicas, não como prioridade imediata. Preservar testes anteriores e backlogs independentes de ECU, BCM e CAN.
+
+| Ordem | Frente | Estado / critério de avanço |
+|---|---|---|
+| 1 | Planejamento visual por tela | Em andamento; Home com 12 decisões de componentes/layout e referência HD, Parking Assist aprovado visualmente. Ver [design HMI](../projects/os/hmi/DESIGN.md) |
+| 2 | Consolidar composição e funcionalidades | Revisar detalhes restantes da Home; próxima tela sugerida: navegação completa; demais telas conforme aprovação |
+| 3 | Prototipar interfaces Qt | Shell, componentes reutilizáveis, dados simulados identificados, estados e navegação; somente após autorização para implementar |
+| 4 | Contratos e Core progressivo | Contratos por caso de uso, Rust/zbus e Qt D-Bus; aproveitar leitura de uptime já existente, validar IPC real e falhas se ainda não comprovados. Definir contratos junto às telas, não em bloco tardio |
+| 5 | Integração e AGL | Integração de serviços nativos, MapLibre e demais dependências conforme necessidade; build/boot em VM, empacotamento Yocto, testes e medições |
+| 6 | Hardware / veículo | Seleção e bancada, proteção, leitura passiva validada, preservação das funções originais e reversibilidade; sem atuação não autorizada |
+
+A avaliação técnica de Qt/AGL, MapLibre e licenças deve ocorrer cedo na fase de implementação; não é pré-requisito para continuar o planejamento visual. Hardware, Master 3D e demais frentes podem avançar independentemente. Sem datas/release prometidos. Não declarar a HMI implementada com base em mockups.
+
+## Histórico — proposta de sequência anterior (não vigente como prioridade)
+
 ## Roadmap incremental do Cronos OS — proposta de 07/12/2026
 
 **Escopo:** plano para revisão do proprietário na branch de desenvolvimento, sem merge automático. Versões são rótulos de marcos sugeridos, não datas, releases existentes ou requisitos fechados. Preservar os backlogs independentes de ECU, BCM e CAN. A [arquitetura atual](ARCHITECTURE.md#arquitetura-inicial-do-cronos-os--07122026) prevalece sobre propostas históricas de Flutter na HMI e reaproveitamento da Uconnect.
