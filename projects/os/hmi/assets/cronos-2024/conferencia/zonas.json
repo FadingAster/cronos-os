@@ -1,0 +1,624 @@
+{
+ "formato": 1,
+ "descricao": "Onde cada pedido pode mudar o modelo. Coordenadas em metros: u a partir da ponta dianteira, z sobre o piso. Uma diferença fora das regras dos pedidos declarados reprova a revisão em comparar.py. 'pecas' libera a caixa e o centroide das peças; 'secoes' libera pontos das grades de medir.py dentro dos limites de u e z; 'delta_max' libera só variações pequenas, também em peças; 'cotas' libera cotas de cotas.*, que continuam sujeitas às travas de alvos.json.",
+ "pedidos": {
+  "P-03": {
+   "titulo": "Dobra acima da lanterna traseira",
+   "regras": [
+    {
+     "secoes": [
+      "meia_largura",
+      "perfil_lateral",
+      "topo",
+      "pontas",
+      "linha_carater"
+     ],
+     "u": [
+      3.8,
+      4.4
+     ],
+     "z": [
+      0.78,
+      1.2
+     ]
+    },
+    {
+     "pecas": [
+      "Lateral * · portas e para-lamas",
+      "Capô e linha dos ombros",
+      "Emenda do para-choque traseiro · junta *",
+      "Junção da tampa do porta-malas",
+      "Lanterna * · Para-lama",
+      "Vedação lanterna Para-lama *",
+      "Inserto óptico da lanterna externa *",
+      "Guia de luz externa *",
+      "Lanterna * · prisma *"
+     ]
+    }
+   ]
+  },
+  "P-04": {
+   "titulo": "Aresta do spoiler integrado e ondulação no centro da tampa",
+   "regras": [
+    {
+     "secoes": [
+      "topo",
+      "pontas",
+      "meia_largura"
+     ],
+     "u": [
+      3.7,
+      4.4
+     ],
+     "z": [
+      0.85,
+      1.2
+     ]
+    },
+    {
+     "pecas": [
+      "Capô e linha dos ombros",
+      "Junção da tampa do porta-malas",
+      "Emblema *",
+      "Lanterna * · Tampa",
+      "Vedação lanterna Tampa *",
+      "Guia de luz da tampa *",
+      "Óptica inferior da lanterna na tampa *",
+      "Malha da faixa traseira",
+      "Faixa texturizada entre os refletores"
+     ]
+    }
+   ]
+  },
+  "P-05": {
+   "titulo": "Material da moldura, coluna B e vidros no estúdio",
+   "regras": []
+  },
+  "P-06": {
+   "titulo": "Linhas do desembaçador",
+   "regras": [
+    {
+     "pecas": [
+      "Desembaçador traseiro *"
+     ]
+    }
+   ]
+  },
+  "P-07": {
+   "titulo": "Tamanho da placa",
+   "regras": [
+    {
+     "pecas": [
+      "Alojamento da placa*",
+      "Placa de apresentação*",
+      "Faixa da placa*",
+      "Identificação da placa*"
+     ]
+    },
+    {
+     "cotas": [
+      "comprimento_com_placa"
+     ]
+    }
+   ]
+  },
+  "P-08": {
+   "titulo": "Limpadores rentes ao para-brisa",
+   "regras": [
+    {
+     "pecas": [
+      "Limpador dianteiro *"
+     ]
+    }
+   ]
+  },
+  "P-10": {
+   "titulo": "Juntas e emendas como canais rebaixados; tampa do tanque rente",
+   "regras": [
+    {
+     "pecas": [
+      "Junta lateral do capô*",
+      "Junta traseira do capô",
+      "Junção da tampa do porta-malas",
+      "Emenda do para-choque * · junta *",
+      "Tampa circular do tanque",
+      "Capô e linha dos ombros",
+      "Para-choque dianteiro",
+      "Para-choque traseiro",
+      "Lateral * · portas e para-lamas"
+     ]
+    },
+    {
+     "cotas": [
+      "comprimento_sem_placa",
+      "peca_mais_atras_sem_placa",
+      "peca_mais_larga_sem_retrovisores",
+      "largura_sem_retrovisores"
+     ]
+    },
+    {
+     "secoes": [
+      "topo",
+      "pontas",
+      "meia_largura",
+      "perfil_lateral",
+      "juntas_u_por_z"
+     ],
+     "delta_max": 2.5
+    }
+   ]
+  },
+  "P-11": {
+   "titulo": "Relevo das caixas de roda: borda saliente, sulco e face",
+   "regras": [
+    {
+     "secoes": [
+      "meia_largura",
+      "perfil_lateral",
+      "arcos",
+      "pontas",
+      "fundo"
+     ],
+     "u": [
+      0.3,
+      1.4
+     ],
+     "z": [
+      0.2,
+      0.95
+     ]
+    },
+    {
+     "secoes": [
+      "meia_largura",
+      "perfil_lateral",
+      "arcos",
+      "pontas",
+      "fundo"
+     ],
+     "u": [
+      2.8,
+      3.95
+     ],
+     "z": [
+      0.2,
+      1.0
+     ]
+    },
+    {
+     "pecas": [
+      "Lateral * · portas e para-lamas",
+      "Borda dobrada da caixa de roda *",
+      "Revestimento da caixa de roda *",
+      "Parede interna da caixa de roda *",
+      "Retorno inferior *",
+      "Porta * · junta *",
+      "Tampa circular do tanque",
+      "Emenda do para-choque * · junta *"
+     ]
+    }
+   ]
+  },
+  "P-12": {
+   "titulo": "Restaurar a silhueta em planta da revisão 30",
+   "regras": [
+    {
+     "secoes": [
+      "meia_largura",
+      "perfil_lateral",
+      "linha_carater",
+      "arcos",
+      "topo",
+      "pontas",
+      "fundo"
+     ],
+     "u": [
+      0.3,
+      4.0
+     ],
+     "z": [
+      0.2,
+      1.12
+     ]
+    },
+    {
+     "pecas": [
+      "Capô e linha dos ombros",
+      "Junta lateral do capô*",
+      "Junta traseira do capô",
+      "Farol * · conjunto",
+      "Lente externa do farol *",
+      "Vedação do farol *",
+      "Farol * · moldura inferior cromada"
+     ],
+     "delta_max": 5.0
+    },
+    {
+     "pecas": [
+      "Lateral * · portas e para-lamas",
+      "Borda dobrada da caixa de roda *",
+      "Revestimento da caixa de roda *",
+      "Parede interna da caixa de roda *",
+      "Retorno inferior *",
+      "Porta * · junta *",
+      "Emenda do para-choque * · junta *",
+      "Tampa circular do tanque",
+      "Maçaneta *",
+      "Concha da maçaneta *",
+      "Base triangular do retrovisor *",
+      "Haste do retrovisor *",
+      "Carcaça do retrovisor *",
+      "Borda do retrovisor *",
+      "Espelho *",
+      "Alojamento do repetidor *",
+      "Repetidor de seta *"
+     ]
+    },
+    {
+     "cotas": [
+      "largura_carroceria",
+      "largura_sem_retrovisores",
+      "peca_mais_larga_sem_retrovisores",
+      "largura_retrovisores"
+     ]
+    }
+   ]
+  },
+  "P-13": {
+   "titulo": "Linha de caráter: alturas das fotos e perfil do ombro",
+   "regras": [
+    {
+     "secoes": [
+      "meia_largura",
+      "perfil_lateral",
+      "linha_carater",
+      "topo",
+      "pontas",
+      "fundo"
+     ],
+     "u": [
+      0.55,
+      3.95
+     ],
+     "z": [
+      0.76,
+      1.12
+     ]
+    },
+    {
+     "secoes": [
+      "meia_largura",
+      "perfil_lateral",
+      "topo",
+      "pontas"
+     ],
+     "u": [
+      3.4,
+      3.95
+     ],
+     "z": [
+      1.12,
+      1.17
+     ],
+     "delta_max": 3.0
+    },
+    {
+     "pecas": [
+      "Capô e linha dos ombros",
+      "Junta lateral do capô*",
+      "Junta traseira do capô"
+     ],
+     "delta_max": 5.0
+    },
+    {
+     "pecas": [
+      "Lateral * · portas e para-lamas",
+      "Porta * · junta *",
+      "Emenda do para-choque * · junta *",
+      "Maçaneta *",
+      "Concha da maçaneta *",
+      "Tampa circular do tanque",
+      "Base triangular do retrovisor *",
+      "Haste do retrovisor *",
+      "Carcaça do retrovisor *",
+      "Borda do retrovisor *",
+      "Espelho *",
+      "Alojamento do repetidor *",
+      "Repetidor de seta *"
+     ]
+    }
+   ]
+  },
+  "P-14": {
+   "titulo": "Maçanetas: posição, altura, tamanho e forma",
+   "regras": [
+    {
+     "pecas": [
+      "Maçaneta *",
+      "Concha da maçaneta *",
+      "Lateral * · portas e para-lamas"
+     ]
+    },
+    {
+     "secoes": [
+      "meia_largura",
+      "perfil_lateral"
+     ],
+     "u": [
+      1.95,
+      3.3
+     ],
+     "z": [
+      0.86,
+      1.03
+     ]
+    }
+   ]
+  },
+  "P-15": {
+   "titulo": "Juntas das portas: coluna B, borda traseira e frente da porta dianteira",
+   "regras": [
+    {
+     "pecas": [
+      "Porta * · junta *",
+      "Lateral * · portas e para-lamas"
+     ]
+    },
+    {
+     "secoes": [
+      "juntas_u_por_z",
+      "meia_largura",
+      "perfil_lateral"
+     ],
+     "u": [
+      1.22,
+      1.4
+     ],
+     "z": [
+      0.2,
+      1.12
+     ]
+    },
+    {
+     "secoes": [
+      "juntas_u_por_z",
+      "meia_largura",
+      "perfil_lateral"
+     ],
+     "u": [
+      2.1,
+      3.45
+     ],
+     "z": [
+      0.2,
+      1.12
+     ]
+    }
+   ]
+  },
+  "P-16": {
+   "titulo": "Caixa de roda traseira maior",
+   "regras": [
+    {
+     "secoes": [
+      "arcos",
+      "meia_largura",
+      "perfil_lateral",
+      "fundo",
+      "pontas",
+      "juntas_u_por_z"
+     ],
+     "u": [
+      2.85,
+      3.95
+     ],
+     "z": [
+      0.0,
+      0.85
+     ]
+    },
+    {
+     "pecas": [
+      "Lateral * · portas e para-lamas",
+      "Borda dobrada da caixa de roda traseira *",
+      "Revestimento da caixa de roda traseira *",
+      "Parede interna da caixa de roda traseira *",
+      "Retorno inferior *",
+      "Porta traseira · junta *",
+      "Para-choque traseiro",
+      "Emenda do para-choque traseiro · junta *",
+      "Tampa circular do tanque",
+      "Proteção inferior"
+     ]
+    }
+   ]
+  },
+  "P-17": {
+   "titulo": "Soleira mais alta e vão visível sob a carroceria",
+   "regras": [
+    {
+     "secoes": [
+      "meia_largura",
+      "fundo",
+      "perfil_lateral",
+      "juntas_u_por_z",
+      "arcos"
+     ],
+     "u": [
+      1.1,
+      3.1
+     ],
+     "z": [
+      0.0,
+      0.42
+     ]
+    },
+    {
+     "secoes": [
+      "fundo"
+     ],
+     "u": [
+      0.3,
+      4.1
+     ]
+    },
+    {
+     "pecas": [
+      "Lateral * · portas e para-lamas",
+      "Retorno inferior *",
+      "Proteção inferior",
+      "Porta * · junta *",
+      "Borda dobrada da caixa de roda *",
+      "Revestimento da caixa de roda *",
+      "Parede interna da caixa de roda *",
+      "Piso da cabine"
+     ]
+    },
+    {
+     "cotas": [
+      "vao_livre_entre_eixos",
+      "vao_livre_minimo"
+     ]
+    }
+   ]
+  },
+  "P-18": {
+   "titulo": "Bordas inferiores dos para-choques",
+   "regras": [
+    {
+     "secoes": [
+      "pontas",
+      "fundo",
+      "meia_largura",
+      "topo"
+     ],
+     "u": [
+      0.0,
+      0.9
+     ],
+     "z": [
+      0.0,
+      0.45
+     ]
+    },
+    {
+     "secoes": [
+      "pontas",
+      "fundo",
+      "meia_largura",
+      "topo"
+     ],
+     "u": [
+      3.7,
+      4.4
+     ],
+     "z": [
+      0.0,
+      0.5
+     ]
+    },
+    {
+     "pecas": [
+      "Para-choque dianteiro",
+      "Para-choque traseiro",
+      "Tomada inferior*",
+      "Moldura sem neblina*",
+      "Tampão do farol de neblina *",
+      "Retorno inferior do para-choque dianteiro",
+      "Retorno inferior *",
+      "Proteção inferior",
+      "Emenda do para-choque * · junta *",
+      "Alojamento da placa*",
+      "Placa de apresentação*",
+      "Faixa da placa*",
+      "Identificação da placa*",
+      "Refletor traseiro *",
+      "Faixa texturizada entre os refletores",
+      "Sensor de estacionamento *"
+     ]
+    },
+    {
+     "cotas": [
+      "angulo_entrada_graus",
+      "angulo_saida_graus",
+      "vao_livre_minimo"
+     ]
+    }
+   ]
+  },
+  "P-19": {
+   "titulo": "Linha da janela mais inclinada na porta traseira",
+   "regras": [
+    {
+     "secoes": [
+      "janelas_perfil",
+      "meia_largura",
+      "perfil_lateral",
+      "topo"
+     ],
+     "u": [
+      1.4,
+      3.45
+     ],
+     "z": [
+      0.92,
+      1.25
+     ]
+    },
+    {
+     "pecas": [
+      "Vidros laterais e traseiro",
+      "Colunas e moldura *",
+      "Friso cromado superior *",
+      "Lateral * · portas e para-lamas",
+      "Capô e linha dos ombros",
+      "Base triangular do retrovisor *",
+      "Porta * · junta *",
+      "Forro interno da lateral *"
+     ]
+    }
+   ]
+  },
+  "P-20": {
+   "titulo": "Lanterna traseira: ponta dianteira e borda superior no para-lama",
+   "regras": [
+    {
+     "secoes": [
+      "meia_largura",
+      "perfil_lateral",
+      "linha_carater",
+      "topo",
+      "pontas"
+     ],
+     "u": [
+      3.7,
+      4.4
+     ],
+     "z": [
+      0.8,
+      1.12
+     ]
+    },
+    {
+     "pecas": [
+      "Lanterna * · Para-lama",
+      "Lanterna * · Tampa",
+      "Lanterna * · prisma *",
+      "Inserto óptico da lanterna externa *",
+      "Vedação lanterna Para-lama *",
+      "Vedação lanterna Tampa *",
+      "Óptica inferior da lanterna na tampa *",
+      "Lateral * · portas e para-lamas",
+      "Emenda do para-choque traseiro · junta *"
+     ]
+    },
+    {
+     "pecas": [
+      "Capô e linha dos ombros"
+     ],
+     "delta_max": 5.0
+    }
+   ]
+  }
+ }
+}

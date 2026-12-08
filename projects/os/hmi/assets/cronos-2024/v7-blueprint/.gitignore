@@ -1,0 +1,4 @@
+# Imagens que contêm pixels do blueprint de terceiros ficam fora do controle de versão.
+/local/
+__pycache__/
+*.blend1
