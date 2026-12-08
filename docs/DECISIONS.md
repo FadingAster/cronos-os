@@ -1,5 +1,15 @@
 # Histórico das decisões
 
+## Decisões de 07/12/2026 — vigentes na branch de revisão
+
+- **APROVADO / implementação pendente:** AGL/Yocto, Qt Quick/QML/Qt Quick 3D substituem Flutter na HMI embarcada; Rust monolítico modular separado, IPC D-Bus (Qt D-Bus/C++ mínimo e zbus); sem CXX-Qt inicialmente. Uconnect completa retirada e guardada, sem reaproveitamento obrigatório; preservação da eletrônica e comandos originais. Flutter Mobile permanece candidato. Ver [arquitetura](ARCHITECTURE.md).
+- **APROVADO / planejamento em andamento:** interfaces e funcionalidades primeiro, prototipagem com simulação depois, contratos e Core progressivos conforme necessidade. Ver [roadmap vigente](ROADMAP.md). Evidências anteriores de AGL/Flutter/uptime preservadas.
+- **APROVADO / validação pendente:** MapLibre para renderização cartográfica; fontes, rotas e tráfego não definidos. Valhalla/OSM candidatos.
+- **APROVADO / planejamento:** Orbital Soft, tema Orbital Violet; Home com posições fixas e cinco widgets personalizáveis. Autonomia C, temperaturas A, sistema elétrico C, consumo B, viagem B, miniplayer A modificado com arte circular, mapa B, plataforma A, barra superior A, barra inferior A. Especificação, restrições, pendências e referência recuperada em [DESIGN.md](../projects/os/hmi/DESIGN.md).
+- **APROVADO / conceito:** Parking Assist, narrativa carro/serpente/plataforma; manter detalhes pendentes como pendentes. Não promover protótipos visuais a implementação, nem afirmar resultados de testes não realizados.
+
+O restante deste documento é histórico. Decisões conflitantes de Flutter na HMI e reaproveitamento Uconnect foram superadas; testes e fontes continuam válidos no escopo original.
+
 ## 12. Registro das decisões e limitações desta revisão
 
 - Preferência definida na conversa: Flutter/Dart para HMI e Rust para serviços próprios, sem exigir reescrita de dependências maduras.
