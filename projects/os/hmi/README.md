@@ -1,5 +1,11 @@
 # Cronos HMI
 
+## Direção vigente — 07/12/2026
+
+HMI embarcada em Qt Quick/QML e Qt Quick 3D, com Qt D-Bus e C++ mínimo; Core Rust separado usando zbus. MapLibre aprovado para renderização de mapas; compatibilidade, fontes e rotas a validar. [Especificação visual e decisões](DESIGN.md) registra a Home, Parking Assist, tema e backlog. Planejar interfaces primeiro, prototipar com simulação depois. Não implementar sem autorização. Uconnect original será retirada e guardada; preservar funções originais e comandos físicos.
+
+As seções antigas abaixo são histórico de pesquisa e preservação. A escolha Flutter/embedders foi substituída; as provas de conceito, fontes e critérios de segurança continuam relevantes. Não interpretar funcionalidades candidatas como aprovadas.
+
 #### 3.4.2. Cronos HMI — interface Flutter
 
 Decisão de linguagem: Flutter/Dart para a interface gráfica própria. A interface deve ser separada dos serviços nativos e das operações críticas. Desenvolver inicialmente com dados simulados. Priorizar preservação da aparência original e dos comandos físicos.
