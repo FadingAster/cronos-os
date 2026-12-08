@@ -1,5 +1,9 @@
 # Kronos Project
 
+## Atualização de direção — 07/12/2026
+
+O Cronos OS adota interface própria Qt Quick/QML/Quick 3D, Core Rust separado via D-Bus, AGL/Yocto e MapLibre. A Uconnect original será retirada e guardada, sem reaproveitamento obrigatório. Preservar suas funções essenciais conforme validação. Prioridade atual: planejamento das interfaces antes da implementação. Consulte [design e decisões visuais](projects/os/hmi/DESIGN.md), [roadmap vigente](docs/ROADMAP.md) e [arquitetura](docs/ARCHITECTURE.md). O restante do README preserva o estado de pesquisa histórico de 03/12/2026.
+
 ## 1. Objetivo e princípios
 
 Desenvolver uma plataforma própria de engenharia reversa, diagnóstico, personalização e gerenciamento automotivo, tendo como veículo inicial um Fiat Cronos 1.3 Firefly 2024 manual.
