@@ -1,2 +1,6 @@
 /referencias/
 /blender-previa.log
+# Sobreposições sobre fotos de terceiros ficam fora do controle de versão.
+/medicao-v5/janelas-*.png
+/medicao-v5/perfil-v5-*.png
+/v6/ajuste-*.png

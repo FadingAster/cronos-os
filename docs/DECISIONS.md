@@ -14,7 +14,7 @@
   - `tools/blender/cronos-v5-lisura-lateral/revisao/cronos-2024.blend`, SHA-256 `5b3e1327…`;
   - `cronos-2024-agl.glb`, SHA-256 `e49019bc…`.
 
-  O registro completo está no `DECISIONS.md` da cópia local da `main`, ainda não commitado. A promoção para `projects/os/hmi/assets/cronos-2024/` cabe ao Codex.
+  O registro completo está na seção [Modelo do Cronos 2024 em uso](#modelo-do-cronos-2024-em-uso-mestre-v5-revisão-38-oficial-para-o-cronos-os-com-o-v7-pausado-em-08122026), mais abaixo. A promoção para `projects/os/hmi/assets/cronos-2024/` cabe ao Codex.
 - **Próximo passo do Cronos OS (APROVADO):** o proprietário escolheu ensaiar o mestre r38 no Qt Quick 3D. As alternativas apresentadas eram:
   - o ensaio, que foi o recomendado;
   - o marco 0.1 (Core zbus e Home Qt com uptime);
@@ -27,8 +27,10 @@
   - (c) ajustar as cores à mão nos materiais da HMI.
 
   Recomendação: (b), usando (a) nos protótipos até lá.
+- **Branch atualizada com o trabalho local da main (APROVADO):** o proprietário pediu para atualizar esta branch com a `main`. A `main` do GitHub não tinha commits novos. O trabalho do modelo 3D que estava sem commit na pasta da `main` deste PC entrou por um commit próprio, mesclado aqui. A `main` não foi alterada. Ficaram fora 12 imagens com pontos sobre fotos de terceiros (`medicao-v5/janelas-*.png`, `medicao-v5/perfil-v5-*.png`, `v6/ajuste-*.png`), como já faz `v7-blueprint/.gitignore`. Os links para elas nos READMEs desses experimentos não abrem no GitHub.
+- **Início do software do Cronos OS (APROVADO):** o proprietário pediu para começar a parte de software e aprovou começar pelo marco 0.1 do [roadmap](ROADMAP.md): Core Rust/zbus que fornece o uptime por D-Bus e uma tela Qt de teste que o mostra. A tela não é a Home aprovada, porque o uptime não está entre os componentes da Home ([restrições](../projects/os/hmi/DESIGN.md#home--composição-aprovada)).
 
-O restante deste documento é histórico. Decisões conflitantes de Flutter na HMI e reaproveitamento Uconnect foram superadas; testes e fontes continuam válidos no escopo original.
+O restante deste documento é histórico, exceto as seções do modelo 3D e dos plugins de agente de 07 e 08/12/2026, trazidas da `main` local, que seguem vigentes. Decisões conflitantes de Flutter na HMI e reaproveitamento Uconnect foram superadas; testes e fontes continuam válidos no escopo original.
 
 ## 12. Registro das decisões e limitações desta revisão
 
