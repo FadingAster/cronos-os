@@ -1,5 +1,9 @@
 # Cronos OS — plataforma de infotainment
 
+## Direção vigente — 07/12/2026
+
+Ver [arquitetura atual](../../docs/ARCHITECTURE.md), [roadmap vigente](../../docs/ROADMAP.md) e [design HMI](hmi/DESIGN.md). AGL/Yocto, Qt Quick/QML/Quick 3D, Core Rust monolítico modular independente via D-Bus (Qt D-Bus/C++ e zbus), MapLibre como renderizador. Planejamento das telas primeiro; implementação posterior conforme autorização. Uconnect completa será retirada e guardada. O conteúdo anterior abaixo preserva as evidências e contratos históricos; Flutter HMI e a sequência de implementação centrada em uptime não são mais a direção vigente. O contrato de leitura do protótipo continua referência para os estados de disponibilidade e origem dos dados.
+
 Objetivo: desenvolver uma plataforma própria de infotainment e gerenciamento, utilizando Linux como base e reaproveitando projetos existentes. Não desenvolver um kernel do zero. A expressão Cronos OS identifica a plataforma integrada, não um sistema operacional independente criado do zero.
 
 ## Arquitetura do ecossistema
