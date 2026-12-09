@@ -1,6 +1,64 @@
 # Roadmap e pesquisa
 
-## Prioridade vigente — interfaces primeiro (07/12/2026)
+## Prioridade vigente — desenvolvimento funcional incremental (09/12/2026)
+
+**Aprovado pelo proprietário:** a Home já tem requisitos suficientes para iniciar implementação funcional. Não aguardar o adaptador CAN nem o planejamento de todas as telas. Desenvolver por fatias verticais (contrato, Core, adaptador virtual, IPC, HMI e testes), mantendo a arquitetura Qt Quick/QML + Qt D-Bus/C++ mínimo + Rust/zbus + AGL/Yocto. Planejar as demais telas antes de implementar suas funções. As frentes podem avançar em paralelo; as tarefas abaixo são identificadores de trabalho, não releases ou prazos.
+
+**Base existente:** serviço de uptime Rust/D-Bus em `projects/os/core/src/main.rs`, cliente Qt e script `projects/os/testar-0.1.sh`; revisar evidências de execução antes de repetir ensaios. Master 3D oficial v5 r38 preservado; importação e pivôs ensaiados em Qt 6.4.2, correção de cor linear/sRGB e validação Qt 6.12/AGL pendentes. Home e Parking Assist definidos em [DESIGN.md](../projects/os/hmi/DESIGN.md). Não confundir mockup, código existente, compilação e teste efetivamente executado.
+
+### Fases e critérios de saída
+
+| Fase | Entrega | Critério de saída |
+|---|---|---|
+| 01 — Fundação funcional | Validar testes do 0.1, IPC assíncrono e recuperação; definir contrato veicular mínimo | Evidências reproduzíveis de comunicação, indisponibilidade e reconexão |
+| 02 — Veículo virtual | Adaptador simulado, portas/travas primeiro, depois vidros, mala, capô (leitura), iluminação, esterçamento, pneus e estado geral; painel de testes | Estados e eventos verificáveis; comandos simulados confirmados/rejeitados; origem identificada; sem acesso físico |
+| 03 — Telemetria | Combustível/autonomia, temperaturas, tensão, consumo, viagem, históricos e qualidade dos dados | Testes de unidades, valores inválidos, obsolescência e falhas; medições simuladas claramente marcadas |
+| 04 — Home funcional | Shell QML, layout aprovado, widgets reativos/personalizáveis, arco, gestos, cena central, temas e mídia | Fluxo funcional revisado; Master preservado; desempenho medido no ambiente identificado |
+| 05 — Parking Assist | Quatro sensores virtuais, seis níveis, ré automática, retorno, falhas | Manobra virtual reproduzível; indisponibilidade distinta de ausência de obstáculo; avisos originais independentes |
+| 06 — Serviços reais independentes de CAN | Áudio/Bluetooth, mídia, GNSS, MapLibre, conectividade e persistência; planejar telas correspondentes | Serviços integrados e testados; avaliar licenças, versões e dependências antes de adotar |
+| 07 — Cronos CAN (paralelo quando hardware disponível) | Validar adaptador/bancada e modo somente escuta, inventariar redes, mapear sinais confirmados, integrar adaptador real somente leitura | Evidências de sinais, escalas e condições; desconexão e falhas testadas; nenhuma atuação nesta fase |
+| 08 — AGL e hardware | Validar Qt/AGL cedo, imagem Yocto, serviços supervisionados, SBC, tela, alimentação e áudio | Boot/recuperação na VM e depois no alvo; medições de recursos, estabilidade e instalação reversível |
+| 09 — Recursos avançados | Engine View, Light Studio, Orbital Environment geográfico, Sound Studio, inicialização cinematográfica, diagnóstico, Mobile e assistente conforme planejamento | Escopo aprovado por domínio; validação separada; não são requisitos da primeira versão estável |
+
+A primeira versão estável exige funções essenciais aprovadas, testes de regressão, recuperação, segurança, desempenho e independência dos sistemas originais. Atuação real é uma frente posterior e condicionada à autorização explícita, capacidade física comprovada e validação especializada quando aplicável. Não presumir TPMS direto, posição de vidro, sinais de direção ou controle individual de lâmpadas. Efeitos físicos decorativos somente em ambiente privado/controlado com veículo estacionado. Preservar backlogs independentes de ECU, BCM e CAN.
+
+### Backlog imediato
+
+| ID | Entrega | Dependência |
+|---|---|---|
+| OS-001 | Validar fundação Rust/Qt/D-Bus existente | Código atual |
+| OS-002 | Contrato tipado mínimo de estados de portas/travas e comandos simulados | OS-001 |
+| OS-003 | Adaptador de veículo virtual mínimo | OS-002 |
+| OS-004 | Estados das quatro portas e travamento/destravamento simulado | OS-003 |
+| OS-005 | Cliente Qt/QML provisório para leitura e comandos | OS-004 |
+| OS-006 | Painel de desenvolvimento para alterar estados e injetar falhas | OS-003 |
+| OS-007 | Vidros e porta-malas | OS-004 |
+| OS-008 | Iluminação e esterçamento | OS-003 |
+| OS-009 | Telemetria e histórico | OS-003 |
+| OS-010 | Widgets funcionais da Home | OS-009 |
+| OS-011 | Integração visual do GLB existente e validação Qt/AGL | OS-005; dependências gráficas |
+| OS-012 | Interações da Home e personalização | OS-011 e contratos correspondentes |
+| OS-013 | Parking Assist funcional | OS-003; contrato de ré e sensores |
+| OS-014 | Mídia | Fundação funcional |
+| OS-015 | Navegação | Fundação funcional |
+
+### Primeira tarefa autorizada — OS-001 a OS-005: Door System (veículo virtual)
+
+**Objetivo:** uma fatia vertical mínima que permita consultar as quatro portas e solicitar travamento/destravamento de um veículo virtual por Qt/QML, recebendo confirmação do Core. Não implementar as próximas tarefas nesta sessão. Manter o uptime existente e a arquitetura; não alterar Master v5 r38, CAN, firmware, main ou sistemas físicos.
+
+1. Ler AGENTS.md, SAFETY.md, ARCHITECTURE.md, DESIGN.md e este roadmap. Inspecionar git status, branch, commits, estrutura real e ambiente. Preservar trabalho existente e usar branch de desenvolvimento ou branch derivada, sem merge automático. Não sobrescrever alterações de outros agentes.
+2. Verificar evidências e executar, se ambiente permitir, `projects/os/testar-0.1.sh` e testes existentes. Registrar comandos e resultados reais. Não instalar ferramentas sem autorização. Se bloqueado, documentar causa e executar apenas verificações disponíveis; não alegar validação completa.
+3. Definir contrato tipado/versionado mínimo D-Bus coerente com o serviço existente: identidade das quatro portas, estado aberto/fechado/desconhecido, estado de trava confirmado (separado da abertura), origem simulada, validade/disponibilidade e instante da observação. Definir notificações e semântica de comando explícito de travar/destravar, rejeição, timeout e confirmação; não usar toggle implícito nem otimisticamente representar sucesso. A granularidade de travamento físico do Cronos permanece desconhecida.
+4. Implementar estado em memória, adaptador simulado determinístico e regras mínimas testáveis. Simular mudanças de abertura e indisponibilidade por fixtures ou mecanismo de teste isolado. Separar o caminho de leitura do de comando; não adicionar adaptador CAN, transmissão, identificadores físicos, nem comportamento real inferido. Comandos apenas em modo de desenvolvimento/simulação, rejeitados quando indisponível ou condição segura simulada não comprovada. Não repetir comandos automaticamente após desconexão.
+5. Expor pelo serviço Rust/zbus e integrar cliente Qt D-Bus assíncrono/C++ mínimo; tela QML provisória com quatro estados, controle de travas e indicação evidente de SIMULAÇÃO, conexão, pendência, confirmação e rejeição. Sem 3D, animações ou refinamento visual nesta entrega.
+6. Testar estados iniciais, mudanças independentes das portas, travar/destravar, comando rejeitado, fonte indisponível, timeout quando aplicável, Core ausente, interrupção, reconexão, ausência de sucesso falso, origem simulada e regressão do uptime. Preferir barramento de sessão isolado e fixtures reproduzíveis.
+7. Documentar contrato, execução e resultados; atualizar situação dos IDs com evidência. Relatar arquivos alterados, testes aprovados/falhos/não executados, limitações e próxima tarefa OS-006. Commit somente na branch de trabalho, sem merge em main.
+
+**Aceite:** Core e HMI demonstram o ciclo solicitação → validação → execução simulada → confirmação/evento → atualização visual, e distinguem falha de sucesso. Testes de regressão e recuperação executados e documentados para declarar validado. Se ambiente impedir, entregar código/testes e marcar bloqueio explicitamente. A implantação no veículo real não faz parte desta entrega.
+
+---
+
+## Histórico — prioridade de planejamento de interfaces (07/12/2026)
 
 **Decisão aprovada pelo proprietário:** primeiro planejar quais telas existem e o que cada uma contém, aprovar componentes e composição; só depois discutir e executar a implementação. A sequência de marcos abaixo desta seção, que começava por IPC/uptime, fica como histórico e lista de verificações técnicas, não como prioridade imediata. Preservar testes anteriores e backlogs independentes de ECU, BCM e CAN.
 
@@ -21,7 +79,7 @@ A avaliação técnica de Qt/AGL, MapLibre e licenças deve ocorrer cedo na fase
 - as cores precisam de conversão de linear para sRGB;
 - a imagem AGL precisará de `qtquick3d`.
 
-O ensaio usou Qt 6.4.2 em desktop. Os critérios de saída do 0.3 continuam abertos para o Qt 6.12 e para o alvo. O próximo ensaio técnico sugerido é repetir o teste com Qt 6.12. A ordem 1 e 2 desta tabela não mudou.
+O ensaio usou Qt 6.4.2 em desktop. Os critérios de saída do 0.3 continuam abertos para o Qt 6.12 e para o alvo. O próximo ensaio técnico sugerido é repetir o teste com Qt 6.12. À época, a ordem 1 e 2 da tabela acima não mudou; a prioridade vigente de 09/12 substitui essa sequência.
 
 ## Histórico — proposta de sequência anterior (não vigente como prioridade)
 
