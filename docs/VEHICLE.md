@@ -39,7 +39,7 @@ Esses dados são relatos registrados no documento de origem, não inspeções in
 | Travamento automático | Com todas as portas fechadas, trava a cerca de 20 km/h (função "Autoclose") (p. B-13) | O simulador precisa de uma velocidade para reproduzir isso |
 | Botão central e LED | O botão no centro do painel trava e destrava. O LED fica aceso se alguma porta estiver destravada ou aberta, só nos 2 minutos após a chave ir para STOP (p. B-13) | É um indicador agregado para o carro inteiro, não um por porta |
 | Travar com porta aberta | O travamento pela chave pode ser ativado com o porta-malas e/ou portas abertas (p. B-14) | Não rejeitar comando por porta aberta sem confirmação no carro |
-| Porta aberta no painel | Um único símbolo: "uma ou mais portas" não estão fechadas. Com o carro em movimento, há aviso sonoro. O capô e o porta-malas têm símbolos próprios (pp. C-21, C-22) | **Risco para o contrato:** o painel original não mostra qual porta está aberta. Não se sabe se a rede informa cada porta. O contrato por porta pode ter de aceitar uma fonte só agregada |
+| Porta aberta no painel | Um único símbolo: "uma ou mais portas" não estão fechadas. Com o carro em movimento, há aviso sonoro. O capô e o porta-malas têm símbolos próprios (pp. C-21, C-22) | ~~Risco para o contrato~~ Reduzido pelo [VEH-OBS-01](#231-respostas-do-proprietário-de-09122026): segundo o proprietário, o painel deste carro mostra qual porta está aberta. Então o estado de cada porta chega ao painel. O caminho por onde chega continua **DESCONHECIDO** |
 | Travamento de emergência | Sem bateria, cada porta é travada à mão; a do motorista tem cilindro de chave (pp. B-14, B-15) | Nenhuma |
 | Vidros | Elétricos, com os traseiros "se equipado". Os botões têm toque único ("contínuo automático") e antiesmagamento. Funcionam em MAR e por cerca de 1 min após STOP; abrir uma porta dianteira encerra esse tempo. O motorista bloqueia os vidros traseiros (pp. B-52, B-53) | O manual não fala em sensor de posição do vidro: a posição continua **DESCONHECIDA** |
 | Porta-malas | A trava é elétrica e se desativa com o carro em movimento. Abre pelo botão na tampa quando destravado, ou com dois toques na chave. Há símbolo de porta-malas aberto (pp. B-56, B-57, C-22) | Estado aberto/fechado documentado no painel; a origem do sinal é **DESCONHECIDA** |
@@ -50,14 +50,14 @@ Esses dados são relatos registrados no documento de origem, não inspeções in
 
 O manual não fala em ângulo de esterçamento. A disponibilidade desse dado continua **DESCONHECIDA**.
 
-**Observações a fazer no carro.** Todas com o carro parado e sem ferramentas. Fotos das telas ajudam.
+**Observações a fazer no carro.** Todas com o carro parado e sem ferramentas. Fotos das telas ajudam. As respostas de 09/12/2026 estão no [VEH-OBS-01](#231-respostas-do-proprietário-de-09122026).
 
-1. No menu do painel (computador de bordo), há a opção "Portas e Travas"? Quais itens aparecem? Em especial "Destrav. remot." e "Fechamento aut. portas".
-2. A chave é de lâmina com controle remoto ou eletrônica (Passive Entry, abrir sem apertar botão)?
-3. Os vidros traseiros são elétricos? Todos têm toque único?
-4. O comando de luzes tem a posição "AUTO"?
-5. Com o carro ligado e parado, abrir uma porta de cada vez: o painel indica qual porta está aberta ou só "porta aberta"?
-6. No menu de configurações da Uconnect, quais opções existem sobre portas, luzes e sensores de estacionamento?
+1. **Pendente:** no menu do painel (computador de bordo), há a opção "Portas e Travas"? Quais itens aparecem? Em especial "Destrav. remot." e "Fechamento aut. portas".
+2. Respondido: a chave é de lâmina com controle remoto, sem Passive Entry.
+3. Respondido: os vidros traseiros são elétricos. O toque único em cada vidro não foi verificado.
+4. Respondido: o comando de luzes tem a posição automática.
+5. Respondido: o painel indica qual porta está aberta.
+6. **Pendente:** no menu de configurações da Uconnect, quais opções existem sobre portas, luzes e sensores de estacionamento?
 
 **Próxima ação.** Com as respostas, ajustar o veículo virtual: cada comportamento documentado e não confirmado entra como opção que se liga e desliga. Ler também o suplemento da Uconnect. Depois disso, o OS-006 (painel de desenvolvimento) já nasce com os controles certos.
 
@@ -78,3 +78,19 @@ Magneti Marelli IAW 10GF e Continental Uconnect VP2 são referências de pesquis
 **VEH-EXT-01 · 07/12/2026 · Pintura do Cronos 2024 do projeto.** O proprietário informou em conversa que o carro é branco perolado. Evidência **CONFIRMADO** para o relato e **DESCONHECIDO** para o código de tinta e a tonalidade exata. Trabalho **CONCLUÍDO** para registrar a informação. Escopo **APROVADO** para aplicá-la ao [modelo exterior](../projects/os/hmi/assets/cronos-2024/README.md). A conferência do tom depende de uma foto bem iluminada ou do código de pintura da unidade.
 
 **VEH-PARK-01 · 05/12/2026 · Sensores traseiros do Cronos 1.3 manual 2024 do projeto.** Em conversa, o proprietário relatou que o quadro de instrumentos mostra traços curvos, parecidos com o ícone de Wi-Fi, para indicar a proximidade de um obstáculo atrás do carro. A indicação descrita é gráfica, por arcos. Evidência **CONFIRMADO** para o relato registrado e **DESCONHECIDO** para o sinal recebido pelo quadro ou pela multimídia. Trabalho **EM PESQUISA** e uso como referência para a tela de manobra **SUGERIDO**. Método: registrar o relato e comparar com a descrição dos arcos no manual. A consulta foi documental. Para usar os dados do veículo em uma futura tela, será preciso identificar quais faixas ou zonas a fonte disponibiliza. [Manual Fiat 2023/2024, p. E-23](https://pt.scribd.com/document/736396732/Handbook-Cronos-2023-2024)
+
+### 2.3.1. Respostas do proprietário de 09/12/2026
+
+**VEH-OBS-01 · 09/12/2026 · Respostas às observações do [VEH-MAN-01](#211-comportamento-documentado-no-manual-oficial-linha-2024).** Feitas de memória, em conversa, sem estar no carro. Atributos:
+
+- Evidência **CONFIRMADO** para o relato e **PROVÁVEL** para o equipamento, até haver uma foto ou observação dirigida.
+- Trabalho **EM PESQUISA**: as perguntas 1 e 6 seguem pendentes.
+- Escopo **SUGERIDO**: usar no veículo virtual.
+
+| Item | Relato | Consequência |
+|---|---|---|
+| Porta aberta | O painel mostra qual porta está aberta | O manual descreve um símbolo genérico, mas o painel deste carro distingue as portas. Então o estado de cada porta chega ao painel, e o contrato por porta do Cronos OS continua válido. O caminho desse sinal (rede ou fio) é **DESCONHECIDO** e será investigado na frente CAN |
+| Chave | Lâmina com botões, sem acesso sem chave | As opções "Passive Entry" do manual não se aplicam. O veículo virtual não precisa delas |
+| Vidros traseiros | Elétricos | Os quatro vidros entram no OS-007. O toque único e a posição de cada vidro continuam por verificar |
+| Luzes | O comando de luzes tem posição automática. O proprietário primeiro achou que as luzes eram manuais, depois confirmou o automático numa posição do comando. A posição exata ficou imprecisa no relato | Reforça (**PROVÁVEL**) que o "sensor de luminosidade" do inventário (2.1) é o sensor crepuscular dos faróis automáticos |
+| Menus | O menu "Portas e Travas" do painel e os menus da Uconnect não foram consultados | Saber se o carro tem "Destrav. remot." e "Fechamento aut. portas" depende da pergunta 1 |
