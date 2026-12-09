@@ -5,6 +5,8 @@ Esta é a janela de testes do Cronos OS. **Não é a Home aprovada** em [DESIGN.
 - o tempo de atividade do sistema (marco 0.1);
 - as portas e travas do veículo virtual (OS-005).
 
+Ao lado dela pode rodar o painel de desenvolvimento (OS-006), um executável separado que mexe no veículo virtual. Ele não faz parte da HMI do produto.
+
 ## Estrutura
 
 | Pasta ou arquivo | Papel |
@@ -12,13 +14,72 @@ Esta é a janela de testes do Cronos OS. **Não é a Home aprovada** em [DESIGN.
 | `main.cpp` | Cria os clientes e os registra no QML como `Core` e `Portas` |
 | `ipc/` | Fronteira com o Core: clientes Qt D-Bus em C++ mínimo. `coreclient` lê o uptime; `portasclient` cuida das portas e dos comandos |
 | `qml/` | `Main.qml` (janela), `PainelUptime.qml` e `PainelPortas.qml` |
+| `dev/` | Painel de desenvolvimento `cronos-painel-dev`: `main.cpp`, `simuladorclient` (cliente de `Simulator1`) e `PainelDev.qml` |
 | `testes/` | QtTest contra o `cronos-core` real |
 | `capturas/` | Imagens das telas usadas como evidência |
 
 ## Executar no WSL (Ubuntu 24.04)
 
 - **Testes:** `projects/os/testar-0.1.sh [pasta]`. O script compila o Core e a HMI fora do repositório (padrão `~/cronos-0.1`) e roda todos os testes num barramento de sessão isolado.
-- **Ver a tela:** depois dos testes, rodar `dbus-run-session -- bash -c '~/cronos-0.1/core/release/cronos-core --veiculo-virtual & ~/cronos-0.1/hmi/cronos-hmi'`. Para mudar o veículo virtual com a tela aberta, usar `dbus-send` com `org.cronos.Simulator1` no mesmo barramento ([contrato](../../core/README.md#portas-e-travas-do-veículo-virtual)). No WSLg, `GALLIUM_DRIVER=d3d12` faz a tela usar a GPU ([OS-HMI-Q3D-01](../ensaios/quick3d-mestre/README.md)).
+- **Ver a tela:** depois dos testes, rodar `dbus-run-session -- bash -c '~/cronos-0.1/core/release/cronos-core --veiculo-virtual & ~/cronos-0.1/hmi/cronos-painel-dev & ~/cronos-0.1/hmi/cronos-hmi'`. Abrem duas janelas no mesmo barramento: a HMI, com o que ela lê, e o painel de desenvolvimento, com o estado real e os controles do veículo virtual. `dbus-send` com `org.cronos.Simulator1` continua servindo ([contrato](../../core/README.md#portas-e-travas-do-veículo-virtual)). No WSLg, `GALLIUM_DRIVER=d3d12` faz a tela usar a GPU ([OS-HMI-Q3D-01](../ensaios/quick3d-mestre/README.md)).
+
+## OS-HMI-03 · 09/12/2026 · Painel de desenvolvimento (OS-006)
+
+Atributos:
+
+- Evidência **CONFIRMADO** no Qt 6.4.2, CMake 3.28.3, WSL2 e barramento isolado.
+- Trabalho **EM TESTE**: falta a revisão do proprietário.
+- Escopo **APROVADO**: é o OS-006 do [roadmap](../../../docs/ROADMAP.md#backlog-imediato).
+
+**Implementação.**
+
+- **Executável separado,** `cronos-painel-dev`, numa janela de 640 × 720. A HMI do produto não ganha nenhum controle de teste.
+- **`SimuladorClient`, em C++:**
+  - lê `ReadState` a cada 1 s, com prazo de 500 ms;
+  - relê depois de cada alteração e a cada sinal `Doors1.Changed`, para ver na hora o que a HMI comandou;
+  - uma leitura pedida durante outra fica marcada e sai assim que a anterior termina, para não mostrar um estado anterior à mudança;
+  - estados da conexão iguais aos da HMI: Aguardando, Conectado, Sem veículo e Sem conexão.
+- **Alterações:** abrir e fechar cada porta, fonte de leitura disponível ou indisponível, condição segura confirmada ou não, velocidade (0, 10, 19, 20, 30 e 60 km/h), botões da chave e a opção "só o motorista".
+  - Se o Core recusar a alteração, a mensagem dele aparece em vermelho. A alteração aceita seguinte apaga o erro.
+- **Falhas que o painel injeta:** fonte indisponível e condição segura não confirmada. Core travado ou encerrado continua só nos testes automáticos (SIGSTOP e encerramento do processo).
+- **`PainelDev.qml`:** sem conexão os controles somem, em vez de mostrar valores que o painel não leu. Os botões seguem o padrão do `PainelPortas.qml` (`Rectangle`, `TapHandler` e papel `Button`).
+
+**Testes.** `tst_simuladorclient` roda contra o `cronos-core` real, com leitura a cada 100 ms ou 60 s e prazo de 300 ms. Passaram 8 de 8 (6 casos, mais a preparação e o encerramento). As três suítes passaram 5 de 5 vezes seguidas, e a compilação saiu sem warnings.
+
+| Caso | Resultado |
+|---|---|
+| Estado inicial | Conectado; quatro portas na ordem do contrato, fechadas e travadas; fonte disponível, condição segura, 0 km/h, opção desligada; sem erro |
+| Alterações | Com a leitura periódica em 60 s: chave destrava; 25 km/h trava as quatro; opção e condição segura mudam; com a fonte indisponível, o painel ainda mostra a porta traseira esquerda aberta |
+| Alteração recusada | -1 km/h e `door.trunk` mostram a mensagem do Core; a velocidade continua 0; a alteração seguinte, aceita, apaga o erro |
+| Mudança por outro cliente | `Doors1.Unlock` feito por fora aparece no painel pelo sinal, sem esperar a leitura de 60 s |
+| Core sem `--veiculo-virtual` | Sem veículo, sem portas; alteração recusada |
+| Core ausente e depois iniciado | Sem conexão, sem portas; depois Conectado com o estado inicial |
+
+**Capturas.** Feitas com a QPA offscreen e o renderizador software, por um programa de rascunho que carrega o mesmo `dev/PainelDev.qml`:
+
+- [porta traseira esquerda aberta, chave destravou, 20 km/h sem travar (porta aberta), fonte indisponível, opção ligada e velocidade -5 recusada](capturas/painel-dev.png);
+- [Core sem `--veiculo-virtual`](capturas/painel-dev-sem-veiculo.png).
+
+O `cronos-painel-dev` e o `cronos-hmi` também abriram na QPA offscreen com o Core em `--veiculo-virtual` e ficaram 3 s abertos, sem mensagens do QML.
+
+**Arquivos (SHA-256).**
+
+| Arquivo | Hash |
+|---|---|
+| `CMakeLists.txt` | `02aebb90…` |
+| `dev/main.cpp` | `f681cd61…` |
+| `dev/simuladorclient.cpp` | `d8d86c05…` |
+| `dev/simuladorclient.h` | `c2800261…` |
+| `dev/PainelDev.qml` | `98374a1a…` |
+| `testes/tst_simuladorclient.cpp` | `3e12ad81…` |
+
+**Limitações.**
+
+- As velocidades são fixas, porque o módulo Qt Quick Controls (com o controle deslizante) não está instalado no WSL. Outras velocidades passam por `dbus-send`.
+- O painel só altera; não grava nem repete cenários.
+- Não rodou no AGL. Se ele deve ir para a imagem de bancada é uma decisão em aberto.
+
+**Próximo passo.** Revisão do proprietário do OS-002 ao OS-006.
 
 ## OS-HMI-02 · 09/12/2026 · Portas do veículo virtual
 
@@ -87,7 +148,7 @@ O executável `cronos-hmi` também abriu na QPA offscreen com o Core em `--veicu
 - A janela mistura dois painéis de teste. A Home e a aba Veículo do DESIGN.md continuam por implementar (OS-010 a OS-012).
 - Qt 6.4.2 de desktop, sem GPU nas capturas. Não rodou no AGL.
 
-**Próximo passo.** Revisão do proprietário. Depois, OS-006: painel de desenvolvimento sobre `org.cronos.Simulator1`.
+**Próximo passo.** Revisão do proprietário. Depois, OS-006: painel de desenvolvimento sobre `org.cronos.Simulator1` (feito em 09/12, OS-HMI-03).
 
 ## OS-HMI-01 · 08/12/2026 · Cliente D-Bus e tela de teste
 

@@ -65,10 +65,11 @@ A primeira versão estável exige funções essenciais aprovadas, testes de regr
 | OS-003 | **EM TESTE**: veículo virtual em memória e determinístico, com controle por `org.cronos.Simulator1` | 5 testes do `cargo` |
 | OS-004 | **EM TESTE**: quatro portas, travar/destravar confirmado ou rejeitado | 2 testes do `cargo` e o `dbus-send` |
 | OS-005 | **EM TESTE**: cliente Qt D-Bus e painel QML provisório | 10 casos do QtTest, passaram 5 de 5 vezes; [capturas](../projects/os/hmi/app/README.md#os-hmi-02--09122026--portas-do-veículo-virtual) |
+| OS-006 | **EM TESTE**: painel de desenvolvimento `cronos-painel-dev`, separado da HMI, sobre `Simulator1` (com o novo `ReadState`) | 6 casos do QtTest, passaram 5 de 5 vezes; [capturas](../projects/os/hmi/app/README.md#os-hmi-03--09122026--painel-de-desenvolvimento-os-006) |
 
 O ciclo do aceite foi demonstrado no WSL: solicitação → validação → execução simulada → confirmação e sinal → atualização da tela. Falha e sucesso aparecem separados. A regressão do uptime passou. Para declarar validado faltam a revisão do proprietário e a execução no AGL (fase 08). Limitação conhecida: um comando que expira na HMI ainda pode ser executado depois, se o Core estava travado e voltar; a tela não mostra sucesso nesse caso. Detalhes no [Core](../projects/os/core/README.md#portas-e-travas-do-veículo-virtual).
 
-**Ponto de retomada:** a revisão do proprietário encerra OS-002 a OS-005.
+**Ponto de retomada:** a revisão do proprietário encerra OS-002 a OS-006. O próximo item do backlog que não depende do carro é escolha do proprietário: OS-007 (vidros e porta-malas), OS-008 (iluminação e esterçamento) ou OS-009 (telemetria e histórico).
 
 Antes do OS-006, o proprietário pediu uma pesquisa sobre os sistemas do carro. A primeira rodada, feita no manual oficial, está em [VEH-MAN-01](VEHICLE.md#211-comportamento-documentado-no-manual-oficial-linha-2024). Achados:
 
@@ -90,7 +91,7 @@ Próximos passos, nesta ordem:
    - opção "destravar só o motorista", desligada por padrão.
 
    Os testes passaram no WSL: 14 do `cargo` e 12 casos do QtTest, em 5 de 5 rodadas. Ver o [Core](../projects/os/core/README.md#portas-e-travas-do-veículo-virtual).
-4. O OS-006, o painel de desenvolvimento sobre `org.cronos.Simulator1`.
+4. O OS-006, o painel de desenvolvimento sobre `org.cronos.Simulator1`. **Feito em 09/12** ([OS-HMI-03](../projects/os/hmi/app/README.md#os-hmi-03--09122026--painel-de-desenvolvimento-os-006)).
 
 ---
 

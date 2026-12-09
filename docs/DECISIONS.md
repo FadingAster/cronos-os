@@ -67,6 +67,11 @@
     - **O travamento automático acontece uma vez por passagem pelos 20 km/h** e não acontece com porta aberta. Alternativa: travar de novo enquanto o carro estiver acima de 20 km/h. O comportamento real do carro depois de destravar em movimento é **DESCONHECIDO**.
     - **Sem janela de tempo entre os dois toques da chave.** O tempo real é desconhecido e fica como `shortcut` no código.
     - **O valor de 20 km/h é fixo no código.** O carro não oferece ajuste desse valor no menu. Alternativa: tornar o valor ajustável no simulador.
+- **Painel de desenvolvimento, OS-006 (PROPOSTO nesta sessão, a revisar pelo proprietário).** Detalhes na [aplicação Qt](../projects/os/hmi/app/README.md#os-hmi-03--09122026--painel-de-desenvolvimento-os-006).
+  - **Executável separado, `cronos-painel-dev`,** em `hmi/app/dev/`. Assim a HMI do produto não carrega controles de teste. Alternativa: uma aba escondida dentro da própria HMI, que dispensa a segunda janela mas mistura teste e produto.
+  - **`Simulator1.ReadState` mostra o estado real,** inclusive o que a fonte indisponível esconde. Assim, com a HMI ao lado, dá para ver a diferença entre o real e o lido. Alternativa: o painel ler o `Doors1` como a HMI, sem ver o estado guardado durante a falha.
+  - **As falhas injetadas pelo painel são as que o simulador já tinha:** fonte indisponível e condição segura não confirmada. Core travado e encerrado continuam só nos testes automáticos. Alternativa: novos métodos de falha no `Simulator1`, como atraso de resposta, que ficam para quando houver um caso que precise deles.
+  - **Velocidades fixas** (0, 10, 19, 20, 30 e 60 km/h), sem controle deslizante, porque o Qt Quick Controls não está instalado. Instalar o módulo exige autorização.
 
 O restante deste documento é histórico, exceto as seções do modelo 3D e dos plugins de agente de 07 e 08/12/2026, trazidas da `main` local, que seguem vigentes. Decisões conflitantes de Flutter na HMI e reaproveitamento Uconnect foram superadas; testes e fontes continuam válidos no escopo original.
 

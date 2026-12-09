@@ -23,3 +23,15 @@ foreach(teste tst_coreclient tst_portasclient)
     add_executable(${teste} testes/${teste}.cpp)
     target_link_libraries(${teste} PRIVATE cronos-core-client Qt6::Test)
 endforeach()
+
+# Painel de desenvolvimento (OS-006): executável separado, fora da HMI do produto.
+add_library(cronos-simulador-client STATIC dev/simuladorclient.cpp dev/simuladorclient.h)
+target_include_directories(cronos-simulador-client PUBLIC dev)
+target_link_libraries(cronos-simulador-client PUBLIC Qt6::DBus)
+
+add_executable(cronos-painel-dev dev/main.cpp)
+qt_add_resources(cronos-painel-dev painel PREFIX / BASE dev FILES dev/PainelDev.qml)
+target_link_libraries(cronos-painel-dev PRIVATE cronos-simulador-client Qt6::Gui Qt6::Qml Qt6::Quick)
+
+add_executable(tst_simuladorclient testes/tst_simuladorclient.cpp)
+target_link_libraries(tst_simuladorclient PRIVATE cronos-simulador-client Qt6::Test)

@@ -24,8 +24,31 @@ impl Simulator {
     }
 }
 
+/// Uma porta no estado real: (id, open, lock).
+type TrueDoor = (String, String, String);
+
 #[zbus::interface(name = "org.cronos.Simulator1")]
 impl Simulator {
+    /// Estado real do veículo virtual, inclusive o que a fonte indisponível esconde.
+    #[zbus(out_args("doors", "available", "safe_condition", "speed_kmh", "driver_only_unlock"))]
+    fn read_state(&self) -> (Vec<TrueDoor>, bool, bool, f64, bool) {
+        let vehicle = self.vehicle.lock().expect("veículo virtual");
+        let doors = DoorId::ALL
+            .iter()
+            .map(|&id| {
+                let door = vehicle.doors()[id as usize];
+                (id.as_str().into(), door.opening.as_str().into(), door.lock.as_str().into())
+            })
+            .collect();
+        (
+            doors,
+            vehicle.available(),
+            vehicle.safe_condition(),
+            vehicle.speed_kmh(),
+            vehicle.driver_only_unlock(),
+        )
+    }
+
     /// Abre (true) ou fecha (false) uma porta.
     async fn set_door_open(
         &self,

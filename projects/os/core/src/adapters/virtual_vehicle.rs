@@ -65,6 +65,27 @@ impl VirtualVehicle {
         self.safe_condition = confirmed;
     }
 
+    // Estado real, sem a máscara da fonte indisponível: só para o painel de desenvolvimento.
+    pub fn doors(&self) -> [Door; 4] {
+        self.doors
+    }
+
+    pub fn available(&self) -> bool {
+        self.available
+    }
+
+    pub fn safe_condition(&self) -> bool {
+        self.safe_condition
+    }
+
+    pub fn speed_kmh(&self) -> f64 {
+        self.speed_kmh
+    }
+
+    pub fn driver_only_unlock(&self) -> bool {
+        self.driver_only_unlock
+    }
+
     pub fn set_driver_only_unlock(&mut self, enabled: bool) {
         self.driver_only_unlock = enabled;
     }

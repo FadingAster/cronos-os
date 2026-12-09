@@ -30,6 +30,7 @@ Um único executável, `cronos-core`, dividido em pastas por responsabilidade, c
 | | `Lock()` e `Unlock()` | `→ (s result, s reason)` |
 | | sinal `Changed` | `a(sssssx)`, no mesmo formato de `ReadDoors` |
 | `/org/cronos/Core/Simulator` · `org.cronos.Simulator1` | `SetDoorOpen(s door, b open)`, `SetAvailable(b available)`, `SetSafeCondition(b confirmed)`, `SetSpeed(d kmh)`, `SetDriverOnlyUnlock(b enabled)`, `PressKeyLock()`, `PressKeyUnlock()` | sem retorno; porta desconhecida ou velocidade negativa ou não finita → `InvalidArgs` |
+| | `ReadState()` (OS-006) | `→ (a(s id, s open, s lock) doors, b available, b safe_condition, d speed_kmh, b driver_only_unlock)` |
 
 - **Portas:** `door.front_left`, `door.front_right`, `door.rear_left` e `door.rear_right`, sempre nesta ordem.
 - **Campos:**
@@ -54,7 +55,8 @@ Um único executável, `cronos-core`, dividido em pastas por responsabilidade, c
       - A chave é ação física: não passa pela regra dos comandos e funciona mesmo com a fonte de leitura indisponível.
     - **`Lock` e `Unlock` do Cronos OS** equivalem ao botão central do painel: sempre as quatro portas, sem depender da opção da chave.
   - Com a fonte indisponível, a leitura vem desconhecida. Quando a fonte volta, a leitura mostra de novo o estado guardado.
-  - `Simulator1` só existe com `--veiculo-virtual`. Ele serve aos testes e ao futuro painel de desenvolvimento (OS-006).
+  - `Simulator1` só existe com `--veiculo-virtual`. Ele serve aos testes e ao [painel de desenvolvimento](../hmi/app/README.md#os-hmi-03--09122026--painel-de-desenvolvimento-os-006) (OS-006).
+  - `ReadState` devolve o estado real do veículo virtual, inclusive o que a fonte indisponível esconde do `ReadDoors`. As portas vêm na ordem do contrato. Velocidade e opções não emitem `Changed`; quem as muda relê.
 
 **Resultados.**
 
@@ -65,7 +67,8 @@ Um único executável, `cronos-core`, dividido em pastas por responsabilidade, c
 - **`dbus-send`** no barramento isolado:
   - sem a opção, `ReadDoors` respondeu `org.freedesktop.DBus.Error.UnknownObject` e `ReadUptime` continuou disponível;
   - com a opção, saíram a leitura inicial, `SetDoorOpen` aceito, `door.trunk` recusado com `InvalidArgs`, `Unlock` confirmado, `Lock` rejeitado com `unsafe_condition` e depois com `unavailable`, e a leitura indisponível com `unknown` e instante 0;
-  - o `dbus-monitor` registrou 3 sinais `Changed`, um por mudança observada.
+  - o `dbus-monitor` registrou 3 sinais `Changed`, um por mudança observada;
+  - em 09/12, depois de `SetAvailable(false)`, `ReadState` respondeu as quatro portas `closed` e `locked`, `available` falso, `safe_condition` verdadeiro, velocidade 0 e opção desligada.
 - **Uptime:** a divisão em módulos não mudou o contrato de `ReadUptime`. Os 7 testes do OS-HMI-01 passaram de novo.
 - **Testes com a HMI:** estão em [OS-HMI-02](../hmi/app/README.md#os-hmi-02--09122026--portas-do-veículo-virtual).
 - **Compilação:** release sem warnings; executável de 16,6 MB, sem strip.
@@ -76,18 +79,18 @@ Um único executável, `cronos-core`, dividido em pastas por responsabilidade, c
 - O IPC usa o veículo virtual diretamente (comentário `shortcut` em `ipc/doors.rs`). Um trait de adaptador entra com o primeiro adaptador real.
 - Política do barramento, permissões e autorização dos comandos continuam pendentes, como no 0.1.
 
-**Arquivos (SHA-256).**
+**Arquivos (SHA-256).** Versão do OS-006. Antes dele, `virtual_vehicle.rs` era `9e5e4d1e…` e `simulator.rs` era `d88767b9…`.
 
 | Arquivo | Hash |
 |---|---|
 | `src/main.rs` | `9fd44846…` |
 | `src/system.rs` | `f37a0cc8…` |
 | `src/vehicle.rs` | `68b64b7d…` |
-| `src/adapters/virtual_vehicle.rs` | `9e5e4d1e…` |
+| `src/adapters/virtual_vehicle.rs` | `22e7e7ca…` |
 | `src/ipc/mod.rs` | `375a14ae…` |
 | `src/ipc/system.rs` | `11883dca…` |
 | `src/ipc/doors.rs` | `affb7e38…` |
-| `src/ipc/simulator.rs` | `d88767b9…` |
+| `src/ipc/simulator.rs` | `0be16fa5…` |
 
 ## Serviço D-Bus do marco 0.1
 
