@@ -64,8 +64,8 @@ A primeira versão estável exige funções essenciais aprovadas, testes de regr
 
 | Ordem | Frente | Estado / critério de avanço |
 |---|---|---|
-| 1 | Planejamento visual por tela | Em andamento; Home com 12 decisões de componentes/layout e referência HD, Parking Assist aprovado visualmente. Ver [design HMI](../projects/os/hmi/DESIGN.md) |
-| 2 | Consolidar composição e funcionalidades | Revisar detalhes restantes da Home; próxima tela sugerida: navegação completa; demais telas conforme aprovação |
+| 1 | Planejamento visual por tela | Em andamento. Home: componentes, layout, personalização, indicador central, interações, Modo Exploração e mídia definidos em 08/12/2026. Parking Assist aprovado visualmente. Ver [design HMI](../projects/os/hmi/DESIGN.md) |
+| 2 | Consolidar composição e funcionalidades | Fechar o acabamento dos temas da Home (paletas Horizon e Sapphire sem aprovação). Próxima tela sugerida: navegação completa. Demais telas conforme aprovação |
 | 3 | Prototipar interfaces Qt | Shell, componentes reutilizáveis, dados simulados identificados, estados e navegação; somente após autorização para implementar |
 | 4 | Contratos e Core progressivo | Contratos por caso de uso, Rust/zbus e Qt D-Bus; aproveitar leitura de uptime já existente, validar IPC real e falhas se ainda não comprovados. Definir contratos junto às telas, não em bloco tardio |
 | 5 | Integração e AGL | Integração de serviços nativos, MapLibre e demais dependências conforme necessidade; build/boot em VM, empacotamento Yocto, testes e medições |
