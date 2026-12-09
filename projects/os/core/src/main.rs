@@ -1,8 +1,9 @@
 //! Cronos Core: serviço D-Bus do Cronos OS. Só inicialização; a lógica fica nos módulos.
 //! Uso: cronos-core [--veiculo-virtual] [fonte-do-uptime]
 //! - A fonte padrão do uptime é /proc/uptime; outra fonte serve para testar dado indisponível.
-//! - --veiculo-virtual serve as portas (Doors1) e o controle do simulador (Simulator1). Sem a
-//!   opção, o Core não oferece estado nem comando de veículo.
+//! - --veiculo-virtual serve as portas (Doors1), os vidros e o porta-malas (Body1) e o
+//!   controle do simulador (Simulator1). Sem a opção, o Core não oferece estado nem comando
+//!   de veículo.
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 use std::{env, thread};
@@ -32,6 +33,7 @@ fn main() -> zbus::Result<()> {
         let vehicle = Arc::new(Mutex::new(VirtualVehicle::default()));
         builder = builder
             .serve_at(ipc::DOORS_PATH, ipc::doors::Doors { vehicle: vehicle.clone() })?
+            .serve_at(ipc::BODY_PATH, ipc::body::BodyService { vehicle: vehicle.clone() })?
             .serve_at(ipc::SIMULATOR_PATH, ipc::simulator::Simulator { vehicle })?;
     }
     let _connection = builder.name(ipc::BUS_NAME)?.build()?;

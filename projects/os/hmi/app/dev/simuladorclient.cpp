@@ -16,9 +16,13 @@ SimuladorClient::SimuladorClient(const QDBusConnection &barramento, int interval
                                  QObject *pai)
     : QObject(pai), m_barramento(barramento), m_prazoMs(prazoMs)
 {
-    // Mudança feita por outro cliente (a HMI travando, por exemplo) chega pelo sinal das portas.
+    // Mudança feita por outro cliente (a HMI travando ou abrindo um vidro, por exemplo) chega
+    // pelos sinais das portas e da carroceria.
     m_barramento.connect(servico, QStringLiteral("/org/cronos/Core/Doors"),
                          QStringLiteral("org.cronos.Doors1"), QStringLiteral("Changed"), this,
+                         SLOT(consultar()));
+    m_barramento.connect(servico, QStringLiteral("/org/cronos/Core/Body"),
+                         QStringLiteral("org.cronos.Body1"), QStringLiteral("Changed"), this,
                          SLOT(consultar()));
     m_relogio.setInterval(intervaloMs);
     connect(&m_relogio, &QTimer::timeout, this, &SimuladorClient::consultar);
@@ -82,35 +86,50 @@ void SimuladorClient::enviar()
     });
 }
 
-// Converte a resposta a(sss)bbdb de ReadState. Fora do contrato ou sem conexão, o painel fica
-// sem portas e com tudo desligado, nunca com o valor anterior.
+// Converte a resposta a(sss)bbdba(ssb)bb de ReadState. Fora do contrato ou sem conexão, o
+// painel fica sem portas nem peças e com tudo desligado, nunca com o valor anterior.
 void SimuladorClient::ler(Conexao conexao, const QDBusMessage &resposta)
 {
-    QVariantList portas;
+    QVariantList portas, pecas;
     bool disponivel = false, condicaoSegura = false, soMotorista = false;
+    bool ignicao = false, posicaoVidros = false;
     double velocidade = 0;
-    if (conexao == Conectado && resposta.signature() == QLatin1String("a(sss)bbdb")) {
+    if (conexao == Conectado && resposta.signature() == QLatin1String("a(sss)bbdba(ssb)bb")) {
         const QVariantList a = resposta.arguments();
-        const auto lista = a.at(0).value<QDBusArgument>();
-        lista.beginArray();
-        while (!lista.atEnd()) {
+        const auto listaPortas = a.at(0).value<QDBusArgument>();
+        listaPortas.beginArray();
+        while (!listaPortas.atEnd()) {
             QString id, aberta, trava;
-            lista.beginStructure();
-            lista >> id >> aberta >> trava;
-            lista.endStructure();
+            listaPortas.beginStructure();
+            listaPortas >> id >> aberta >> trava;
+            listaPortas.endStructure();
             portas << QVariantMap{{"id", id}, {"aberta", aberta}, {"trava", trava}};
         }
-        lista.endArray();
+        listaPortas.endArray();
         disponivel = a.at(1).toBool();
         condicaoSegura = a.at(2).toBool();
         velocidade = a.at(3).toDouble();
         soMotorista = a.at(4).toBool();
+        const auto listaPecas = a.at(5).value<QDBusArgument>();
+        listaPecas.beginArray();
+        while (!listaPecas.atEnd()) {
+            QString id, aberta;
+            bool obstaculo = false;
+            listaPecas.beginStructure();
+            listaPecas >> id >> aberta >> obstaculo;
+            listaPecas.endStructure();
+            pecas << QVariantMap{{"id", id}, {"aberta", aberta}, {"obstaculo", obstaculo}};
+        }
+        listaPecas.endArray();
+        ignicao = a.at(6).toBool();
+        posicaoVidros = a.at(7).toBool();
     } else if (conexao == Conectado) {
         conexao = SemConexao; // resposta fora do contrato
     }
     if (conexao == m_conexao && portas == m_portas && disponivel == m_disponivel
         && condicaoSegura == m_condicaoSegura && velocidade == m_velocidade
-        && soMotorista == m_soMotorista)
+        && soMotorista == m_soMotorista && pecas == m_pecas && ignicao == m_ignicao
+        && posicaoVidros == m_posicaoVidros)
         return;
     m_conexao = conexao;
     m_portas = portas;
@@ -118,5 +137,8 @@ void SimuladorClient::ler(Conexao conexao, const QDBusMessage &resposta)
     m_condicaoSegura = condicaoSegura;
     m_velocidade = velocidade;
     m_soMotorista = soMotorista;
+    m_pecas = pecas;
+    m_ignicao = ignicao;
+    m_posicaoVidros = posicaoVidros;
     emit mudou();
 }

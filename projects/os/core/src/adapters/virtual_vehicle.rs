@@ -3,7 +3,10 @@
 //! desconhecida, e a volta da fonte mostra de novo o estado real.
 //! Comportamentos do Cronos 2024 seguem o manual oficial e o relato do proprietário
 //! (docs/VEHICLE.md, VEH-MAN-01 e VEH-OBS-01).
-use crate::vehicle::{check_command, Door, DoorId, Doors, Lock, LockCommand, Opening, Rejection};
+use crate::vehicle::{
+    check_command, Body, BodyCommand, BodyId, Door, DoorId, Doors, Lock, LockCommand, Opening,
+    Outcome, Part, Rejection,
+};
 
 /// Origem informada em todas as leituras do veículo virtual.
 pub const SOURCE: &str = "simulator";
@@ -22,11 +25,22 @@ pub struct VirtualVehicle {
     /// Opção "Destrav. remot." do menu Portas e Travas (manual, p. C-10). Desligada como no
     /// carro do proprietário hoje.
     driver_only_unlock: bool,
+    /// Vidros e porta-malas na ordem de `BodyId::ALL`: só aberto ou fechado.
+    body: [Opening; 5],
+    /// Chave em MAR. Os vidros só funcionam assim (manual, pp. B-52 e B-53).
+    // shortcut: sem o minuto de vidros depois do STOP; incluir quando o veículo virtual tiver relógio.
+    ignition_on: bool,
+    /// Se o carro informa a posição dos vidros. No Cronos isso é DESCONHECIDO (VEH-OBS-02).
+    window_position_available: bool,
+    /// Obstáculo no caminho de cada vidro, para simular o antiesmagamento. O índice do
+    /// porta-malas não é usado.
+    obstacles: [bool; 5],
 }
 
 impl Default for VirtualVehicle {
-    /// Estado inicial fixo: fonte disponível, condição segura confirmada, parado, portas
-    /// fechadas e travadas, destravamento só do motorista desligado.
+    /// Estado inicial fixo: fonte disponível, condição segura confirmada, chave em MAR, parado,
+    /// portas fechadas e travadas, vidros e porta-malas fechados, posição dos vidros informada,
+    /// sem obstáculos, destravamento só do motorista desligado.
     fn default() -> Self {
         Self {
             doors: [Door {
@@ -37,6 +51,10 @@ impl Default for VirtualVehicle {
             safe_condition: true,
             speed_kmh: 0.0,
             driver_only_unlock: false,
+            body: [Opening::Closed; 5],
+            ignition_on: true,
+            window_position_available: true,
+            obstacles: [false; 5],
         }
     }
 }
@@ -130,6 +148,95 @@ impl VirtualVehicle {
     fn set_all_locks(&mut self, lock: Lock) {
         for door in &mut self.doors {
             door.lock = lock;
+        }
+    }
+
+    /// Vidros e porta-malas como o Cronos OS os lê. A fonte de leitura do veículo vale para
+    /// todos; nos vidros, a posição também precisa ser informada pelo carro.
+    pub fn observe_body(&self) -> Body {
+        Body {
+            parts: BodyId::ALL.map(|id| {
+                let available =
+                    self.available && (id == BodyId::Trunk || self.window_position_available);
+                Part {
+                    available,
+                    opening: if available { self.body[id as usize] } else { Opening::Unknown },
+                }
+            }),
+        }
+    }
+
+    /// Muda direto o estado de um vidro ou do porta-malas: botão físico do vidro, tampa
+    /// aberta pelo botão ou fechada à mão. Como `set_door_open`, sem as regras do carro.
+    pub fn set_body_open(&mut self, id: BodyId, open: bool) {
+        self.body[id as usize] = if open { Opening::Open } else { Opening::Closed };
+    }
+
+    pub fn set_ignition(&mut self, on: bool) {
+        self.ignition_on = on;
+    }
+
+    pub fn set_window_position_available(&mut self, available: bool) {
+        self.window_position_available = available;
+    }
+
+    /// Põe ou tira um obstáculo no caminho de um vidro. Recusa o porta-malas.
+    pub fn set_window_obstacle(&mut self, id: BodyId, present: bool) -> Result<(), Rejection> {
+        if id == BodyId::Trunk {
+            return Err(Rejection::NotSupported);
+        }
+        self.obstacles[id as usize] = present;
+        Ok(())
+    }
+
+    pub fn body(&self) -> [Opening; 5] {
+        self.body
+    }
+
+    pub fn ignition_on(&self) -> bool {
+        self.ignition_on
+    }
+
+    pub fn window_position_available(&self) -> bool {
+        self.window_position_available
+    }
+
+    pub fn obstacles(&self) -> [bool; 5] {
+        self.obstacles
+    }
+
+    /// Comando do Cronos OS para um vidro ou o porta-malas, depois da regra comum.
+    /// Vidro: abre ou fecha até o fim, como o toque único. Sem a posição informada, o Core
+    /// não sabe o resultado e responde só "enviado".
+    /// Porta-malas: só abre, soltando a fechadura como o pedido ao BCM; fechar é à mão.
+    pub fn execute_body(&mut self, id: BodyId, command: BodyCommand) -> Result<Outcome, Rejection> {
+        check_command(&self.observe(), self.safe_condition)?;
+        let i = id as usize;
+        if id == BodyId::Trunk {
+            if command == BodyCommand::Close {
+                return Err(Rejection::NotSupported);
+            }
+            // A trava elétrica do porta-malas se desativa com o carro em movimento (manual,
+            // pp. B-56 e B-57). O limiar real é desconhecido: aqui, qualquer velocidade.
+            if self.speed_kmh > 0.0 {
+                return Err(Rejection::VehicleMoving);
+            }
+            self.body[i] = Opening::Open;
+            return Ok(Outcome::Confirmed);
+        }
+        if !self.ignition_on {
+            return Err(Rejection::IgnitionOff);
+        }
+        // Antiesmagamento: o vidro que fecha contra um obstáculo para e volta, e continua aberto.
+        let pinched =
+            command == BodyCommand::Close && self.body[i] == Opening::Open && self.obstacles[i];
+        if !pinched {
+            self.body[i] = command.target();
+        }
+        match (self.window_position_available, pinched) {
+            (false, _) => Ok(Outcome::Sent),
+            (true, true) => Err(Rejection::PinchProtection),
+            (true, false) => Ok(Outcome::Confirmed),
         }
     }
 }
@@ -270,5 +377,119 @@ mod tests {
             Err(Rejection::UnsafeCondition)
         );
         assert_eq!(locks(&vehicle), [Lock::Locked; 4]);
+    }
+
+    const REAR_LEFT: BodyId = BodyId::WindowRearLeft;
+
+    fn body(vehicle: &VirtualVehicle) -> Vec<(bool, Opening)> {
+        vehicle.observe_body().parts.iter().map(|part| (part.available, part.opening)).collect()
+    }
+
+    #[test]
+    fn vidros_e_porta_malas_comecam_fechados() {
+        let vehicle = VirtualVehicle::default();
+        assert_eq!(body(&vehicle), [(true, Opening::Closed); 5]);
+    }
+
+    #[test]
+    fn vidro_abre_e_fecha_pelo_comando() {
+        let mut vehicle = VirtualVehicle::default();
+        assert_eq!(vehicle.execute_body(REAR_LEFT, BodyCommand::Open), Ok(Outcome::Confirmed));
+        assert_eq!(vehicle.observe_body().get(REAR_LEFT).opening, Opening::Open);
+        assert_eq!(vehicle.observe_body().get(BodyId::WindowRearRight).opening, Opening::Closed);
+        // Repetir confirma de novo, sem alternar.
+        assert_eq!(vehicle.execute_body(REAR_LEFT, BodyCommand::Open), Ok(Outcome::Confirmed));
+        assert_eq!(vehicle.observe_body().get(REAR_LEFT).opening, Opening::Open);
+        assert_eq!(vehicle.execute_body(REAR_LEFT, BodyCommand::Close), Ok(Outcome::Confirmed));
+        assert_eq!(body(&vehicle), [(true, Opening::Closed); 5]);
+    }
+
+    #[test]
+    fn vidro_sem_chave_em_mar_nao_se_move() {
+        let mut vehicle = VirtualVehicle::default();
+        vehicle.set_ignition(false);
+        assert_eq!(vehicle.execute_body(REAR_LEFT, BodyCommand::Open), Err(Rejection::IgnitionOff));
+        assert_eq!(vehicle.body()[REAR_LEFT as usize], Opening::Closed);
+        // O porta-malas não depende da chave.
+        assert_eq!(vehicle.execute_body(BodyId::Trunk, BodyCommand::Open), Ok(Outcome::Confirmed));
+    }
+
+    #[test]
+    fn sem_posicao_informada_o_comando_so_e_enviado() {
+        let mut vehicle = VirtualVehicle::default();
+        vehicle.set_window_position_available(false);
+        let parts = body(&vehicle);
+        assert_eq!(parts[..4], [(false, Opening::Unknown); 4]);
+        assert_eq!(parts[4], (true, Opening::Closed)); // o porta-malas continua lido
+
+        assert_eq!(vehicle.execute_body(REAR_LEFT, BodyCommand::Open), Ok(Outcome::Sent));
+        assert_eq!(vehicle.body()[REAR_LEFT as usize], Opening::Open); // o vidro real se moveu
+        assert_eq!(vehicle.observe_body().get(REAR_LEFT).opening, Opening::Unknown);
+
+        vehicle.set_window_position_available(true);
+        assert_eq!(vehicle.observe_body().get(REAR_LEFT).opening, Opening::Open);
+    }
+
+    #[test]
+    fn antiesmagamento_para_o_vidro_e_ele_continua_aberto() {
+        let mut vehicle = VirtualVehicle::default();
+        vehicle.set_body_open(REAR_LEFT, true);
+        vehicle.set_window_obstacle(REAR_LEFT, true).unwrap();
+        assert_eq!(
+            vehicle.execute_body(REAR_LEFT, BodyCommand::Close),
+            Err(Rejection::PinchProtection)
+        );
+        assert_eq!(vehicle.observe_body().get(REAR_LEFT).opening, Opening::Open);
+
+        // Sem a posição informada, o Core não sabe que o vidro voltou: só "enviado".
+        vehicle.set_window_position_available(false);
+        assert_eq!(vehicle.execute_body(REAR_LEFT, BodyCommand::Close), Ok(Outcome::Sent));
+        assert_eq!(vehicle.body()[REAR_LEFT as usize], Opening::Open);
+
+        vehicle.set_window_position_available(true);
+        vehicle.set_window_obstacle(REAR_LEFT, false).unwrap();
+        assert_eq!(vehicle.execute_body(REAR_LEFT, BodyCommand::Close), Ok(Outcome::Confirmed));
+        assert_eq!(vehicle.observe_body().get(REAR_LEFT).opening, Opening::Closed);
+        assert_eq!(
+            vehicle.set_window_obstacle(BodyId::Trunk, true),
+            Err(Rejection::NotSupported)
+        );
+    }
+
+    #[test]
+    fn porta_malas_so_abre_e_so_parado() {
+        let mut vehicle = VirtualVehicle::default();
+        vehicle.set_speed(5.0);
+        assert_eq!(
+            vehicle.execute_body(BodyId::Trunk, BodyCommand::Open),
+            Err(Rejection::VehicleMoving)
+        );
+        vehicle.set_speed(0.0);
+        assert_eq!(vehicle.execute_body(BodyId::Trunk, BodyCommand::Open), Ok(Outcome::Confirmed));
+        assert_eq!(vehicle.observe_body().get(BodyId::Trunk).opening, Opening::Open);
+        assert_eq!(
+            vehicle.execute_body(BodyId::Trunk, BodyCommand::Close),
+            Err(Rejection::NotSupported)
+        );
+        vehicle.set_body_open(BodyId::Trunk, false); // fechado à mão
+        assert_eq!(vehicle.observe_body().get(BodyId::Trunk).opening, Opening::Closed);
+    }
+
+    #[test]
+    fn regra_comum_vale_para_vidros_e_porta_malas() {
+        let mut vehicle = VirtualVehicle::default();
+        vehicle.set_safe_condition(false);
+        assert_eq!(
+            vehicle.execute_body(REAR_LEFT, BodyCommand::Open),
+            Err(Rejection::UnsafeCondition)
+        );
+        vehicle.set_safe_condition(true);
+        vehicle.set_available(false);
+        assert_eq!(body(&vehicle), [(false, Opening::Unknown); 5]);
+        assert_eq!(
+            vehicle.execute_body(BodyId::Trunk, BodyCommand::Open),
+            Err(Rejection::Unavailable)
+        );
+        assert_eq!(vehicle.body(), [Opening::Closed; 5]);
     }
 }

@@ -10,16 +10,18 @@ find_package(Qt6 REQUIRED COMPONENTS DBus Gui Qml Quick Test)
 # Fronteira com o Cronos Core: clientes Qt D-Bus em C++ mínimo.
 add_library(cronos-core-client STATIC
     ipc/coreclient.cpp ipc/coreclient.h
-    ipc/portasclient.cpp ipc/portasclient.h)
+    ipc/portasclient.cpp ipc/portasclient.h
+    ipc/carroceriaclient.cpp ipc/carroceriaclient.h)
 target_include_directories(cronos-core-client PUBLIC ipc)
 target_link_libraries(cronos-core-client PUBLIC Qt6::DBus)
 
 add_executable(cronos-hmi main.cpp)
 qt_add_resources(cronos-hmi qml PREFIX / BASE qml
-    FILES qml/Main.qml qml/PainelUptime.qml qml/PainelPortas.qml)
+    FILES qml/Main.qml qml/PainelUptime.qml qml/PainelPortas.qml qml/PainelCarroceria.qml
+          qml/Botao.qml)
 target_link_libraries(cronos-hmi PRIVATE cronos-core-client Qt6::Gui Qt6::Qml Qt6::Quick)
 
-foreach(teste tst_coreclient tst_portasclient)
+foreach(teste tst_coreclient tst_portasclient tst_carroceriaclient)
     add_executable(${teste} testes/${teste}.cpp)
     target_link_libraries(${teste} PRIVATE cronos-core-client Qt6::Test)
 endforeach()

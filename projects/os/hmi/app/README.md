@@ -1,9 +1,10 @@
 # Cronos HMI: aplicação Qt
 
-Esta é a janela de testes do Cronos OS. **Não é a Home aprovada** em [DESIGN.md](../DESIGN.md). Ela tem dois painéis, os dois com dados do [Cronos Core](../../core/README.md) lidos por D-Bus:
+Esta é a janela de testes do Cronos OS. **Não é a Home aprovada** em [DESIGN.md](../DESIGN.md). Ela tem três painéis, todos com dados do [Cronos Core](../../core/README.md) lidos por D-Bus:
 
 - o tempo de atividade do sistema (marco 0.1);
-- as portas e travas do veículo virtual (OS-005).
+- as portas e travas do veículo virtual (OS-005);
+- os vidros e o porta-malas do veículo virtual (OS-007).
 
 Ao lado dela pode rodar o painel de desenvolvimento (OS-006), um executável separado que mexe no veículo virtual. Ele não faz parte da HMI do produto.
 
@@ -11,9 +12,9 @@ Ao lado dela pode rodar o painel de desenvolvimento (OS-006), um executável sep
 
 | Pasta ou arquivo | Papel |
 |---|---|
-| `main.cpp` | Cria os clientes e os registra no QML como `Core` e `Portas` |
-| `ipc/` | Fronteira com o Core: clientes Qt D-Bus em C++ mínimo. `coreclient` lê o uptime; `portasclient` cuida das portas e dos comandos |
-| `qml/` | `Main.qml` (janela), `PainelUptime.qml` e `PainelPortas.qml` |
+| `main.cpp` | Cria os clientes e os registra no QML como `Core`, `Portas` e `Carroceria` |
+| `ipc/` | Fronteira com o Core: clientes Qt D-Bus em C++ mínimo. `coreclient` lê o uptime; `portasclient` cuida das portas e `carroceriaclient` dos vidros e do porta-malas, com os comandos |
+| `qml/` | `Main.qml` (janela), `PainelUptime.qml`, `PainelPortas.qml`, `PainelCarroceria.qml` e `Botao.qml` |
 | `dev/` | Painel de desenvolvimento `cronos-painel-dev`: `main.cpp`, `simuladorclient` (cliente de `Simulator1`) e `PainelDev.qml` |
 | `testes/` | QtTest contra o `cronos-core` real |
 | `capturas/` | Imagens das telas usadas como evidência |
@@ -21,7 +22,97 @@ Ao lado dela pode rodar o painel de desenvolvimento (OS-006), um executável sep
 ## Executar no WSL (Ubuntu 24.04)
 
 - **Testes:** `projects/os/testar-0.1.sh [pasta]`. O script compila o Core e a HMI fora do repositório (padrão `~/cronos-0.1`) e roda todos os testes num barramento de sessão isolado.
-- **Ver a tela:** depois dos testes, rodar `dbus-run-session -- bash -c '~/cronos-0.1/core/release/cronos-core --veiculo-virtual & ~/cronos-0.1/hmi/cronos-painel-dev & ~/cronos-0.1/hmi/cronos-hmi'`. Abrem duas janelas no mesmo barramento: a HMI, com o que ela lê, e o painel de desenvolvimento, com o estado real e os controles do veículo virtual. `dbus-send` com `org.cronos.Simulator1` continua servindo ([contrato](../../core/README.md#portas-e-travas-do-veículo-virtual)). No WSLg, `GALLIUM_DRIVER=d3d12` faz a tela usar a GPU ([OS-HMI-Q3D-01](../ensaios/quick3d-mestre/README.md)).
+- **Ver a tela:** depois dos testes, rodar `dbus-run-session -- bash -c '~/cronos-0.1/core/release/cronos-core --veiculo-virtual & ~/cronos-0.1/hmi/cronos-painel-dev & ~/cronos-0.1/hmi/cronos-hmi'`. Abrem duas janelas no mesmo barramento: a HMI, com o que ela lê, e o painel de desenvolvimento, com o estado real e os controles do veículo virtual. `dbus-send` com `org.cronos.Simulator1` continua servindo ([portas](../../core/README.md#portas-e-travas-do-veículo-virtual), [vidros e porta-malas](../../core/README.md#vidros-e-porta-malas-do-veículo-virtual)). No WSLg, `GALLIUM_DRIVER=d3d12` faz a tela usar a GPU ([OS-HMI-Q3D-01](../ensaios/quick3d-mestre/README.md)).
+
+## OS-HMI-04 · 09/12/2026 · Vidros e porta-malas (OS-007)
+
+Atributos:
+
+- Evidência **CONFIRMADO** no Qt 6.4.2, CMake 3.28.3, WSL2 e barramento isolado.
+- Trabalho **EM TESTE**: falta a revisão do proprietário.
+- Escopo **APROVADO**: o proprietário escolheu o OS-007 e decidiu como tratar a posição do vidro, o comando pela tela e o porta-malas ([DECISIONS](../../../docs/DECISIONS.md#decisões-de-09122026-vidros-e-porta-malas-os-007)).
+
+**Implementação.**
+
+- **`CarroceriaClient`, em C++:** o mesmo ciclo do `PortasClient` sobre `org.cronos.Body1`:
+  - `ReadBody` a cada 1 s e o sinal `Changed`;
+  - um comando por vez, sem repetição automática, sem antecipar o estado;
+  - quatro estados da conexão.
+
+  A diferença é o resultado **Enviado**, para o `sent` do Core: o pedido foi aceito, mas o carro não informa a posição do vidro. Ele nunca aparece como sucesso. O ciclo de conexão foi copiado do `PortasClient`, com comentário `shortcut`: uma base comum entra no terceiro cliente.
+- **`PainelCarroceria.qml`,** na metade direita da janela de testes:
+  - os quatro vidros com o estado lido e os botões **Abrir** e **Fechar**;
+  - o porta-malas com o estado lido e só o botão **Abrir**. A tampa fecha à mão;
+  - **os mesmos botões com ou sem posição informada,** como pediu o proprietário. Sem posição, o vidro mostra "Posição desconhecida" e a resposta aparece em âmbar, como "enviado ao carro, sem confirmação";
+  - rejeições em vermelho, com o motivo: chave fora de MAR, carro em movimento, antiesmagamento, fonte indisponível, condição segura.
+- **Janela de testes:** continua em 1280 × 720. O uptime e as portas dividem a metade esquerda, sem mudar os seus arquivos. O botão das telas virou `qml/Botao.qml`, com o tamanho da fonte proporcional à altura. Antes era um componente dentro do `PainelPortas.qml`, e agora serve aos dois painéis.
+- **Painel de desenvolvimento:**
+  - nova seção de vidros e porta-malas: abrir e fechar como o botão físico, e um interruptor de obstáculo por vidro;
+  - chave em MAR ou STOP;
+  - na seção de falhas, "Posição dos vidros informada";
+  - relê também no sinal `Body1.Changed`;
+  - janela de 680 × 760, com rolagem.
+
+**Testes.** `tst_carroceriaclient` roda contra o `cronos-core` real, com leitura a cada 100 ms ou 60 s, prazo de 300 ms e prazo de comando de 800 a 1000 ms. Passaram 14 de 14 (12 casos, mais a preparação e o encerramento). O `tst_simuladorclient` ganhou um caso e passou a conferir as peças: 10 de 10. As quatro suítes passaram 5 de 5 vezes seguidas: 7, 14, 14 e 10. A compilação da HMI, do Core e dos testes do Core saiu sem warnings.
+
+| Caso (`tst_carroceriaclient`) | Resultado |
+|---|---|
+| Estado inicial | Conectado; quatro vidros na ordem do contrato e o porta-malas, todos `available` e `closed`, fonte `simulator`, instante maior que 0 |
+| Mudanças pelo sinal | Com a leitura em 60 s, o vidro traseiro esquerdo e o porta-malas abertos pelo simulador aparecem pelo `Changed`; `SetBodyOpen(door.front_left)` é recusado |
+| Abrir e fechar vidro | Pendente sem antecipar o estado; o segundo pedido é ignorado; Confirmado e depois a leitura `open`; Fechar confirmado e `closed`; id fora do contrato termina em Sem confirmação |
+| Porta-malas | Abrir confirmado e `open`; Fechar rejeitado (`not_supported`); fechado à mão, a 5 km/h Abrir é rejeitado (`vehicle_moving`) e continua `closed` |
+| Chave fora de MAR | Abrir vidro rejeitado (`ignition_off`); nada muda |
+| Posição não informada | Vidros `unavailable`/`unknown`, porta-malas segue lido, conexão segue Conectado; Abrir termina em **Enviado** e o vidro segue `unknown`; com a posição de volta, a leitura mostra o vidro aberto |
+| Antiesmagamento | Com obstáculo, Fechar é rejeitado (`pinch_protection`) e o vidro continua `open`; obstáculo no porta-malas é recusado |
+| Fonte indisponível | As cinco peças `unavailable`; Abrir porta-malas rejeitado (`unavailable`) |
+| Core ausente | Sem conexão, tudo `unknown`; comando rejeitado na HMI (`sem_conexao`) |
+| Core sem `--veiculo-virtual` | Sem veículo; comando rejeitado na HMI (`sem_veiculo`) |
+| Perda de conexão e recuperação | Core encerrado: Sem conexão e nada do estado anterior; novo Core: estado inicial |
+| Prazo esgotado | Com o Core pausado, Abrir termina em Sem confirmação; ao retomar, o vidro aparece aberto pela leitura e o comando continua sem confirmação |
+
+| Caso novo ou ampliado (`tst_simuladorclient`) | Resultado |
+|---|---|
+| Estado inicial | Também confere as cinco peças fechadas, sem obstáculo, chave em MAR e posição informada |
+| Vidros e porta-malas | Abre vidro e porta-malas, põe obstáculo, chave em STOP e posição não informada; o painel segue mostrando o vidro aberto. Obstáculo no porta-malas e `door.front_left` mostram a mensagem do Core |
+| Mudança por outro cliente | `Body1.Open` feito por fora aparece no painel pelo sinal |
+| Core sem `--veiculo-virtual` | Também sem peças |
+
+**Capturas.** A tela de testes foi capturada com a QPA offscreen e o renderizador software, em 1280 × 720. O painel de desenvolvimento usou a tela do WSLg (QPA `xcb`, OpenGL do Mesa), com a altura aumentada para 1000 para caber tudo sem rolagem. As capturas foram feitas por programas de rascunho que carregam os mesmos QML.
+
+- [vidro traseiro esquerdo aberto pelo comando, confirmado; porta-malas aberto pelo simulador](capturas/carroceria-confirmado.png);
+- [posição não informada: "Posição desconhecida" nos quatro vidros e Fechar enviado sem confirmação](capturas/carroceria-sem-posicao.png);
+- [antiesmagamento: Fechar rejeitado e o vidro aberto](capturas/carroceria-antiesmagamento.png);
+- [a 30 km/h, Abrir porta-malas rejeitado](capturas/carroceria-em-movimento.png);
+- [painel de desenvolvimento com obstáculo, chave em STOP, posição não informada e porta-malas aberto](capturas/painel-dev-vidros.png).
+
+O `cronos-hmi` e o `cronos-painel-dev` abriram na QPA offscreen com o Core em `--veiculo-virtual` e ficaram 3 s abertos, sem mensagens do QML.
+
+**Arquivos (SHA-256).** Antes do OS-007, o `PainelDev.qml` era `d55323a7…`, o `simuladorclient.cpp` era `385500f7…`, o `simuladorclient.h` era `77bd8e08…` e o `tst_simuladorclient.cpp` era `d4b55402…`.
+
+| Arquivo | Hash |
+|---|---|
+| `CMakeLists.txt` | `577eb302…` |
+| `main.cpp` | `cc9e34ec…` |
+| `ipc/carroceriaclient.cpp` | `cde88bec…` |
+| `ipc/carroceriaclient.h` | `bf5b158d…` |
+| `qml/Main.qml` | `9697a5ea…` |
+| `qml/PainelCarroceria.qml` | `93e798b6…` |
+| `qml/PainelPortas.qml` | `291460b7…` |
+| `qml/Botao.qml` | `1a1d8c16…` |
+| `dev/simuladorclient.cpp` | `269288b8…` |
+| `dev/simuladorclient.h` | `32837d9f…` |
+| `dev/PainelDev.qml` | `c40bacf3…` |
+| `testes/tst_carroceriaclient.cpp` | `a3e208f0…` |
+| `testes/tst_simuladorclient.cpp` | `bcc4756c…` |
+
+**Limitações.**
+
+- No veículo virtual, os vidros se movem na hora. Com o tempo real do carro, a tela precisará de um estado intermediário entre o pedido e a leitura.
+- "Posição desconhecida" aparece nos dois casos: o carro não informa a posição, ou a fonte inteira caiu. A diferença só aparece na resposta ao comando (`sent` ou `rejected`/`unavailable`).
+- A tela de testes usa botões. Os gestos da Home (toque duplo fecha, toque prolongado abre) ficam para a HMI do produto ([DESIGN.md](../DESIGN.md#home--gêmeo-digital-ambiente-e-interações-decisões-de-0812)).
+- Não rodou no AGL.
+
+**Próximo passo.** Revisão do proprietário do OS-002 ao OS-007.
 
 ## OS-HMI-03 · 09/12/2026 · Painel de desenvolvimento (OS-006)
 

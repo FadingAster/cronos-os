@@ -75,6 +75,38 @@
   - **A tela de testes da HMI (`PainelPortas.qml`) continua com os botões próprios.** A HMI do produto terá componentes próprios, conforme o DESIGN.md. Alternativa: trocar também por Qt Quick Controls, o que só serviria à tela provisória.
   - **O painel manda as alterações em fila, uma por vez.** O zbus 4.0.1 despacha cada chamada numa tarefa própria, então a ordem de chamadas seguidas não é garantida. Alternativa: garantir a ordem no próprio Core, o que mexe em todos os serviços e fica para quando um caso real precisar.
 
+## Decisões de 09/12/2026: vidros e porta-malas (OS-007)
+
+Detalhes no [Core](../projects/os/core/README.md#vidros-e-porta-malas-do-veículo-virtual) e na [aplicação Qt](../projects/os/hmi/app/README.md#os-hmi-04--09122026--vidros-e-porta-malas-os-007). O relato que embasa as decisões está no [VEH-OBS-02](VEHICLE.md#232-vidros-relato-de-09122026).
+
+- **Próximo item: OS-007 (APROVADO).** Foi recomendado entre OS-007, OS-008 e OS-009 por três motivos:
+  - é a continuação direta das portas;
+  - o manual já descreve vidros e porta-malas;
+  - o proprietário já tinha confirmado os vidros traseiros elétricos.
+
+  O proprietário respondeu às três perguntas da proposta, o que valeu como escolha. A falha parcial do travamento fica em aberto sem bloquear o OS-007.
+- **Posição do vidro opcional (APROVADO pelo proprietário).** Nas palavras dele: "mantém a opção meio que em aberto". Se o carro informar a posição, a tela mostra o vidro abrindo e fechando; se não, só os botões de abrir e fechar, "mesmo controle". Aplicado assim:
+  - o vidro sem posição vem `unavailable`;
+  - os comandos não dependem da posição.
+- **Respostas e estados dos vidros (PROPOSTO nesta sessão):**
+  - **Resposta `sent` quando o carro não informa a posição.** Alternativas descartadas:
+    - responder `confirmed`, que no carro real seria sucesso falso;
+    - recusar o comando, o que contraria a decisão acima.
+  - **Vidro `open` é qualquer posição que não seja fechado.** Alternativa: porcentagem, que depende de um sinal que talvez não exista.
+- **Comando dos vidros pela tela (APROVADO pelo proprietário).** A proposta era deixar a tela só com a leitura e o comando no painel de desenvolvimento, por risco de prender a mão. O proprietário recusou: "o vidro tem limitação para isso", o antiesmagamento. A proposta fica registrada aqui como histórico. Ainda falta verificar se o antiesmagamento age quando o pedido chega pela rede.
+- **Porta-malas: só abrir, com um pedido ao BCM (APROVADO pelo proprietário).** Nas palavras dele: "a gente pode só enviar para o body control module para abrir". A mensagem terminou com um "Não." solto. A interpretação adotada é que os dois toques da chave ficam de fora. Corrigir se for outra a intenção.
+- **Implementação (PROPOSTO nesta sessão, a revisar pelo proprietário):**
+  - **Interface nova `org.cronos.Body1`,** com `Open(id)` e `Close(id)` para vidros e porta-malas. Alternativas:
+    - ampliar o `Doors1`, o que mudaria o contrato das portas;
+    - criar `Windows1` e `Trunk1`, o que exigiria dois clientes na HMI.
+  - **A fonte de leitura do veículo (`SetAvailable`) vale para portas, vidros e porta-malas.** Alternativa: uma fonte por interface.
+  - **Chave em MAR ou STOP no simulador,** com os vidros recusados em STOP (`ignition_off`). Ficam de fora o minuto depois do STOP e o bloqueio dos vidros traseiros.
+  - **Porta-malas recusado com qualquer velocidade acima de 0.** O limiar real é desconhecido.
+  - **Antiesmagamento simulado com um obstáculo por vidro:** a resposta é `pinch_protection`, ou `sent` sem a posição.
+  - **`ReadState` ampliado com três argumentos no fim,** em vez de um segundo método. O único cliente é o painel de desenvolvimento.
+  - **`CarroceriaClient` copia o ciclo de conexão do `PortasClient`** (comentário `shortcut`). Uma base comum entra no terceiro cliente.
+  - **O botão das telas de teste virou `Botao.qml`,** compartilhado pelos dois painéis.
+
 O restante deste documento é histórico, exceto as seções do modelo 3D e dos plugins de agente de 07 e 08/12/2026, trazidas da `main` local, que seguem vigentes. Decisões conflitantes de Flutter na HMI e reaproveitamento Uconnect foram superadas; testes e fontes continuam válidos no escopo original.
 
 ## 12. Registro das decisões e limitações desta revisão

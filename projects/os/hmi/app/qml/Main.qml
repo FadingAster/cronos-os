@@ -1,8 +1,8 @@
 import QtQuick
 import QtQuick.Window
 
-// Janela de testes: uptime (marco 0.1) e portas do veículo virtual (OS-005).
-// Não é a Home aprovada em DESIGN.md.
+// Janela de testes: uptime (marco 0.1), portas (OS-005), vidros e porta-malas (OS-007) do
+// veículo virtual. Não é a Home aprovada em DESIGN.md.
 Window {
     width: 1280
     height: 720
@@ -12,13 +12,23 @@ Window {
 
     Row {
         anchors.fill: parent
-        anchors.bottomMargin: 64
+        anchors.topMargin: 12
+        anchors.bottomMargin: 52
 
-        PainelUptime {
+        Column {
             width: parent.width / 2
             height: parent.height
+
+            PainelUptime {
+                width: parent.width
+                height: 210
+            }
+            PainelPortas {
+                width: parent.width
+                height: parent.height - 210
+            }
         }
-        PainelPortas {
+        PainelCarroceria {
             width: parent.width / 2
             height: parent.height
         }
@@ -27,7 +37,7 @@ Window {
     Text {
         anchors.bottom: parent.bottom
         anchors.horizontalCenter: parent.horizontalCenter
-        anchors.bottomMargin: 24
+        anchors.bottomMargin: 20
         text: "Telas de teste · leitura real do Cronos Core por D-Bus · não é a Home"
         color: "#211933"
         opacity: 0.5

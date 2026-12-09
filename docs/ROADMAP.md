@@ -66,10 +66,17 @@ A primeira versão estável exige funções essenciais aprovadas, testes de regr
 | OS-004 | **EM TESTE**: quatro portas, travar/destravar confirmado ou rejeitado | 2 testes do `cargo` e o `dbus-send` |
 | OS-005 | **EM TESTE**: cliente Qt D-Bus e painel QML provisório | 10 casos do QtTest, passaram 5 de 5 vezes; [capturas](../projects/os/hmi/app/README.md#os-hmi-02--09122026--portas-do-veículo-virtual) |
 | OS-006 | **EM TESTE**: painel de desenvolvimento `cronos-painel-dev`, separado da HMI, sobre `Simulator1` (com o novo `ReadState`) | 7 casos do QtTest, passaram 5 de 5 vezes; interação com o mouse conferida na tela do WSLg; [capturas](../projects/os/hmi/app/README.md#os-hmi-03--09122026--painel-de-desenvolvimento-os-006) |
+| OS-007 | **EM TESTE**: quatro vidros e porta-malas no `org.cronos.Body1`. Vidro com posição informada ou não, o que dá resposta `confirmed` ou `sent`. Porta-malas só abre e só parado. Antiesmagamento e chave em MAR simulados. Painel na tela de testes e controles no painel de desenvolvimento | 7 testes novos do `cargo` (21 no total); 12 casos do `tst_carroceriaclient` e o `tst_simuladorclient` ampliado, 5 de 5 vezes; `dbus-send`; [Core](../projects/os/core/README.md#vidros-e-porta-malas-do-veículo-virtual), [capturas](../projects/os/hmi/app/README.md#os-hmi-04--09122026--vidros-e-porta-malas-os-007) |
 
 O ciclo do aceite foi demonstrado no WSL: solicitação → validação → execução simulada → confirmação e sinal → atualização da tela. Falha e sucesso aparecem separados. A regressão do uptime passou. Para declarar validado faltam a revisão do proprietário e a execução no AGL (fase 08). Limitação conhecida: um comando que expira na HMI ainda pode ser executado depois, se o Core estava travado e voltar; a tela não mostra sucesso nesse caso. Detalhes no [Core](../projects/os/core/README.md#portas-e-travas-do-veículo-virtual).
 
-**Ponto de retomada:** a revisão do proprietário encerra OS-002 a OS-006. O próximo item do backlog que não depende do carro é escolha do proprietário: OS-007 (vidros e porta-malas), OS-008 (iluminação e esterçamento) ou OS-009 (telemetria e histórico).
+~~**Ponto de retomada:** a revisão do proprietário encerra OS-002 a OS-006. O próximo item do backlog que não depende do carro é escolha do proprietário: OS-007 (vidros e porta-malas), OS-008 (iluminação e esterçamento) ou OS-009 (telemetria e histórico).~~ Substituído em 09/12: o proprietário seguiu a recomendação e escolheu o OS-007, feito no mesmo dia.
+
+**Ponto de retomada (09/12/2026):** a revisão do proprietário encerra OS-002 a OS-007. O próximo item do backlog que não depende do carro é escolha do proprietário: OS-008 (iluminação e esterçamento) ou OS-009 (telemetria e histórico). Continuam em aberto:
+
+- a falha parcial do travamento: com 3 de 4 portas travadas, o comando é confirmado ou rejeitado?
+- o atraso de resposta e a porta com leitura desconhecida, como falhas do simulador;
+- o intervalo entre dois toques da chave e a leitura periódica de 1 s, adiados pelo proprietário.
 
 Antes do OS-006, o proprietário pediu uma pesquisa sobre os sistemas do carro. A primeira rodada, feita no manual oficial, está em [VEH-MAN-01](VEHICLE.md#211-comportamento-documentado-no-manual-oficial-linha-2024). Achados:
 
@@ -92,6 +99,7 @@ Próximos passos, nesta ordem:
 
    Os testes passaram no WSL: 14 do `cargo` e 12 casos do QtTest, em 5 de 5 rodadas. Ver o [Core](../projects/os/core/README.md#portas-e-travas-do-veículo-virtual).
 4. O OS-006, o painel de desenvolvimento sobre `org.cronos.Simulator1`. **Feito em 09/12** ([OS-HMI-03](../projects/os/hmi/app/README.md#os-hmi-03--09122026--painel-de-desenvolvimento-os-006)).
+5. O OS-007, vidros e porta-malas, escolhido pelo proprietário. **Feito em 09/12** ([OS-HMI-04](../projects/os/hmi/app/README.md#os-hmi-04--09122026--vidros-e-porta-malas-os-007)).
 
 ---
 

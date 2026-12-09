@@ -127,3 +127,19 @@ Magneti Marelli IAW 10GF e Continental Uconnect VP2 são referências de pesquis
 | Travamento automático | O carro trava sozinho logo depois de uma acelerada ao sair de casa | Combina com o "Autoclose" do manual (cerca de 20 km/h). O recurso fica **PROVÁVEL** presente e ligado nesta unidade. A velocidade exata não foi medida |
 | Destravar só o motorista | Um toque na chave destrava as quatro portas. O proprietário acredita que a opção "Destrav. remot." exista, mas nunca mexeu nela | O comportamento atual é o padrão do manual. A existência da opção continua **DESCONHECIDA** até a pergunta 1 |
 | Menus | O menu "Portas e Travas" do painel e os menus da Uconnect não foram consultados | As perguntas 1 e 6 continuam pendentes |
+
+### 2.3.2. Vidros: relato de 09/12/2026
+
+**VEH-OBS-02 · 09/12/2026 · Posição e proteção dos vidros.** Relato do proprietário em conversa, sem estar no carro. Atributos:
+
+- Evidência **CONFIRMADO** para o relato. A existência de um sinal de posição do vidro continua **DESCONHECIDA**.
+- Trabalho **EM PESQUISA**.
+- Escopo **APROVADO** para o veículo virtual: posição opcional, com os mesmos comandos nos dois casos (OS-007).
+
+| Item | Relato | Consequência |
+|---|---|---|
+| Posição do vidro | O proprietário não sabe se o carro informa a posição: o carro não a mostra "em lugar nenhum". Ele supõe que dê para ler o sinal de aberto ou fechado. Ele também notou que, com o Cronos OS desligado, um vidro movido pelo botão físico não ficaria registrado | O contrato aceita os dois casos: com posição, a tela mostra o vidro abrindo e fechando; sem ela, só os botões abrir e fechar. Se a posição vier da rede do carro, o Cronos OS lê o estado atual ao ligar e não precisa de histórico. Se não vier, nenhum histórico guardado resolve, porque o botão físico move o vidro sem o Cronos OS saber |
+| Proteção | "Fechar um vidro não prende a mão de ninguém; o vidro tem limitação para isso" | Coincide com o antiesmagamento do manual (pp. B-52 e B-53). Se ele também age quando o pedido chega pela rede, e não pelo botão, é **DESCONHECIDO** até o teste no carro |
+| Porta-malas | O Cronos OS pode só pedir ao BCM para abrir | Só abrir, sem fechar e sem os dois toques da chave |
+
+**Próxima ação.** Na investigação da rede do carro (frente CAN), procurar o estado dos vidros e o pedido de abertura do porta-malas. Não enviar nada ao carro sem autorização.

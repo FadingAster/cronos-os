@@ -8,9 +8,9 @@ Um único executável, `cronos-core`, dividido em pastas por responsabilidade, c
 |---|---|
 | `src/main.rs` | Inicialização: argumentos, conexão D-Bus e registro dos objetos |
 | `src/system.rs` | Domínio sistema: leitura de `/proc/uptime` |
-| `src/vehicle.rs` | Domínio veículo: portas, travas e a regra comum dos comandos |
+| `src/vehicle.rs` | Domínio veículo: portas, travas, vidros, porta-malas e a regra comum dos comandos |
 | `src/adapters/virtual_vehicle.rs` | Veículo virtual: estado em memória, determinístico, sem acesso físico |
-| `src/ipc/` | Fronteira D-Bus: nomes no barramento, `System1`, `Doors1` e `Simulator1` |
+| `src/ipc/` | Fronteira D-Bus: nomes no barramento, `System1`, `Doors1`, `Body1` e `Simulator1` |
 
 **Uso:** `cronos-core [--veiculo-virtual] [fonte-do-uptime]`. Sem `--veiculo-virtual`, o Core não oferece nenhum estado ou comando de veículo. **Testes:** [`../testar-0.1.sh`](../testar-0.1.sh) roda os testes do Core e os da HMI.
 
@@ -30,7 +30,7 @@ Um único executável, `cronos-core`, dividido em pastas por responsabilidade, c
 | | `Lock()` e `Unlock()` | `→ (s result, s reason)` |
 | | sinal `Changed` | `a(sssssx)`, no mesmo formato de `ReadDoors` |
 | `/org/cronos/Core/Simulator` · `org.cronos.Simulator1` | `SetDoorOpen(s door, b open)`, `SetAvailable(b available)`, `SetSafeCondition(b confirmed)`, `SetSpeed(d kmh)`, `SetDriverOnlyUnlock(b enabled)`, `PressKeyLock()`, `PressKeyUnlock()` | sem retorno; porta desconhecida ou velocidade negativa ou não finita → `InvalidArgs` |
-| | `ReadState()` (OS-006) | `→ (a(s id, s open, s lock) doors, b available, b safe_condition, d speed_kmh, b driver_only_unlock)` |
+| | `ReadState()` (OS-006) | `→ (a(s id, s open, s lock) doors, b available, b safe_condition, d speed_kmh, b driver_only_unlock)`. Ampliado no OS-007 com mais três argumentos no fim; ver [vidros e porta-malas](#vidros-e-porta-malas-do-veículo-virtual) |
 
 - **Portas:** `door.front_left`, `door.front_right`, `door.rear_left` e `door.rear_right`, sempre nesta ordem.
 - **Campos:**
@@ -76,11 +76,11 @@ Um único executável, `cronos-core`, dividido em pastas por responsabilidade, c
 **Limitações.**
 
 - Um comando que expira na HMI ainda pode ser executado depois, se o Core estava travado e voltar. O teste `prazoEsgotadoSemSucessoFalso` mostra esse caso. A HMI não informa sucesso, e o estado aparece pela leitura. Antes de qualquer atuação real, vale avaliar um prazo de validade no próprio comando.
-- O IPC usa o veículo virtual diretamente (comentário `shortcut` em `ipc/doors.rs`). Um trait de adaptador entra com o primeiro adaptador real.
+- O IPC usa o veículo virtual diretamente (comentário `shortcut` em `ipc/doors.rs`; desde o OS-007, em `ipc/mod.rs`). Um trait de adaptador entra com o primeiro adaptador real.
 - **Ordem das chamadas não garantida.** O zbus 4.0.1 despacha cada chamada recebida numa tarefa própria (`src/connection/mod.rs` do crate, linhas 1013 a 1019). Duas chamadas seguidas do mesmo cliente podem, em tese, ser executadas fora de ordem. Isso foi achado na leitura do código, em 09/12/2026, e nunca apareceu nos testes. Os clientes de hoje evitam o caso: a HMI manda um comando por vez, e o painel de desenvolvimento põe as alterações em fila. Antes de comandos reais, decidir se a ordem deve ser garantida no Core.
 - Política do barramento, permissões e autorização dos comandos continuam pendentes, como no 0.1.
 
-**Arquivos (SHA-256).** Versão do OS-006. Antes dele, `virtual_vehicle.rs` era `9e5e4d1e…` e `simulator.rs` era `d88767b9…`.
+**Arquivos (SHA-256).** Versão do OS-006, mantida como histórico. A versão atual está em [vidros e porta-malas](#vidros-e-porta-malas-do-veículo-virtual). Antes do OS-006, `virtual_vehicle.rs` era `9e5e4d1e…` e `simulator.rs` era `d88767b9…`.
 
 | Arquivo | Hash |
 |---|---|
@@ -92,6 +92,94 @@ Um único executável, `cronos-core`, dividido em pastas por responsabilidade, c
 | `src/ipc/system.rs` | `11883dca…` |
 | `src/ipc/doors.rs` | `affb7e38…` |
 | `src/ipc/simulator.rs` | `0be16fa5…` |
+
+## Vidros e porta-malas do veículo virtual
+
+**OS-007 · 09/12/2026 · `cronos-core` 0.1.0.** Atributos:
+
+- Evidência **CONFIRMADO** no Ubuntu 24.04 do WSL2, num barramento de sessão isolado.
+- Trabalho **EM TESTE**: falta a revisão do proprietário, e o código não rodou no AGL.
+- Escopo **APROVADO**: o proprietário mandou seguir com o OS-007 e decidiu os pontos de posição do vidro, comando pela tela e porta-malas ([DECISIONS](../../../docs/DECISIONS.md#decisões-de-09122026-vidros-e-porta-malas-os-007)).
+
+**Contrato.** Mesmas convenções das portas.
+
+| Objeto e interface | Membro | Assinatura |
+|---|---|---|
+| `/org/cronos/Core/Body` · `org.cronos.Body1` | `ReadBody()` | `→ a(s id, s status, s open, s source, x observed_at_unix_ms)` |
+| | `Open(s id)` e `Close(s id)` | `→ (s result, s reason)`; id fora do contrato → `InvalidArgs` |
+| | sinal `Changed` | `a(ssssx)`, no mesmo formato de `ReadBody` |
+| `/org/cronos/Core/Simulator` · `org.cronos.Simulator1` | `SetBodyOpen(s id, b open)`, `SetIgnition(b on)`, `SetWindowPositionAvailable(b available)`, `SetWindowObstacle(s window, b present)` | sem retorno; id desconhecido, ou porta-malas em `SetWindowObstacle` → `InvalidArgs` |
+| | `ReadState()` | os cinco argumentos do OS-006 e mais `a(s id, s open, b obstacle) parts, b ignition_on, b window_position_available`. Assinatura completa: `a(sss)bbdba(ssb)bb` |
+
+- **Peças:** `window.front_left`, `window.front_right`, `window.rear_left`, `window.rear_right` e `trunk`, sempre nesta ordem.
+- **Campos:** `status` é `available` ou `unavailable`; `open` é `open`, `closed` ou `unknown`. Vidro `open` é qualquer posição que não seja fechado. Com `unavailable`, `open` vem `unknown` e o instante vem 0.
+- **Duas causas de `unavailable`:**
+  - a fonte de leitura do veículo (`SetAvailable(false)`), que agora vale também para vidros e porta-malas;
+  - só nos vidros, o carro não informar a posição (`SetWindowPositionAvailable(false)`). Se o Cronos tem esse sinal é **DESCONHECIDO** ([VEH-OBS-02](../../../docs/VEHICLE.md#232-vidros-relato-de-09122026)).
+- **Resultados dos comandos:**
+  - `("confirmed", "")`: executado, e a leitura mostra o resultado;
+  - `("sent", "")`: só nos vidros sem posição informada. O pedido foi aceito, mas o Core não sabe se o vidro chegou ao fim. **Não é sucesso confirmado**;
+  - `("rejected", motivo)`: os motivos das portas (`unavailable`, `unsafe_condition`) e mais `ignition_off`, `vehicle_moving`, `pinch_protection` e `not_supported`.
+- **Vidros:**
+  - abrem ou fecham até o fim, como o toque único do manual;
+  - só com a chave em MAR, senão `ignition_off` (manual, pp. B-52 e B-53);
+  - **antiesmagamento:** fechando contra um obstáculo, o vidro para e volta, e continua aberto. Com a posição informada, a resposta é `pinch_protection`. Sem ela, é `sent`, porque o Core não teria como saber;
+  - o comando não depende da posição informada. Assim a tela mostra os mesmos botões com ou sem posição.
+- **Porta-malas:**
+  - `Open` solta a fechadura, como o pedido ao BCM decidido pelo proprietário;
+  - recusado com `vehicle_moving` com qualquer velocidade acima de 0. O manual diz que a trava se desativa com o carro em movimento; o limiar real é **DESCONHECIDO**;
+  - `Close` é `not_supported`: a tampa fecha à mão.
+- **Notificação:** `Changed` do `Body1` sai só quando o estado observado dos vidros ou do porta-malas muda. A mesma alteração pode emitir os dois sinais. Exemplo: `SetAvailable` muda portas, vidros e porta-malas.
+- **Veículo virtual:** estado inicial fixo, com chave em MAR, vidros e porta-malas fechados, posição informada e sem obstáculos. `SetBodyOpen` imita o botão físico do vidro ou a mão na tampa: muda o estado direto, sem as regras do comando, como `SetDoorOpen`.
+
+**Resultados.**
+
+- **`cargo test`:** 21 testes passam, 7 deles novos:
+  - estado inicial;
+  - abrir e fechar o vidro;
+  - chave fora de MAR;
+  - posição não informada com `sent`;
+  - antiesmagamento com e sem posição;
+  - porta-malas só abre e só parado;
+  - regra comum nos vidros e no porta-malas.
+
+  O teste dos identificadores passou a cobrir as peças.
+- **`dbus-send`** no barramento isolado:
+  - leitura inicial com as cinco peças `available` e `closed`;
+  - `Open(window.rear_left)` → `confirmed`;
+  - `Close(trunk)` → `rejected`/`not_supported`;
+  - `Open(door.front_left)` → `InvalidArgs`;
+  - sem posição informada, `Close(window.rear_left)` → `sent`, e a leitura saiu com os quatro vidros `unavailable`/`unknown` e o porta-malas `available`;
+  - `SetWindowObstacle(trunk)` → `InvalidArgs`;
+  - chave em STOP, `Open(window.front_left)` → `rejected`/`ignition_off`;
+  - a 5 km/h, `Open(trunk)` → `rejected`/`vehicle_moving`;
+  - `ReadState` respondeu na assinatura `a(sss)bbdba(ssb)bb`.
+- **Testes com a HMI:** estão em [OS-HMI-04](../hmi/app/README.md#os-hmi-04--09122026--vidros-e-porta-malas-os-007).
+- **Compilação:** release, testes do Core e HMI sem warnings.
+
+**Mudanças nos arquivos existentes.** `apply` e o tipo `Shared` passaram de `ipc/doors.rs` para `ipc/mod.rs`, e `apply` agora emite o `Changed` das duas interfaces. `Lock` e `Unlock` recebem a conexão em vez do contexto do sinal. O contrato do `Doors1` não mudou: os 14 testes do `tst_portasclient` passaram sem alteração.
+
+**Limitações.**
+
+- Os vidros se movem na hora. No carro, levam alguns segundos, e a resposta só poderia confirmar depois da leitura. Fica para quando o tempo real for medido.
+- Sem o minuto de vidros depois do STOP nem o fim desse tempo ao abrir uma porta dianteira (manual, pp. B-52 e B-53). O veículo virtual não tem relógio (comentário `shortcut` no código).
+- Sem o bloqueio dos vidros traseiros pelo motorista. Ele age nos botões das portas traseiras, que o painel não simula.
+- `SetIgnition` não muda mais nada: velocidade e portas continuam livres com a chave em STOP.
+- Antes de comandos reais, ainda falta verificar se o antiesmagamento do carro age quando o pedido vem pela rede, e não pelo botão físico.
+
+**Arquivos (SHA-256).** Versão do OS-007.
+
+| Arquivo | Hash |
+|---|---|
+| `src/main.rs` | `6092b43f…` |
+| `src/system.rs` | `f37a0cc8…` |
+| `src/vehicle.rs` | `cd39754b…` |
+| `src/adapters/virtual_vehicle.rs` | `f26a7eaf…` |
+| `src/ipc/mod.rs` | `593681c3…` |
+| `src/ipc/system.rs` | `11883dca…` |
+| `src/ipc/doors.rs` | `c736fcb4…` |
+| `src/ipc/body.rs` | `50c42c80…` |
+| `src/ipc/simulator.rs` | `0cd5c13d…` |
 
 ## Serviço D-Bus do marco 0.1
 

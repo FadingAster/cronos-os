@@ -1,4 +1,4 @@
-// Testes do cliente do painel de desenvolvimento (OS-006) contra o cronos-core real.
+// Testes do cliente do painel de desenvolvimento (OS-006 e OS-007) contra o cronos-core real.
 // Rodar num barramento isolado:
 // CRONOS_CORE_BIN=<caminho do cronos-core> dbus-run-session -- ./tst_simuladorclient
 #include "simuladorclient.h"
@@ -20,6 +20,15 @@ QStringList coluna(const SimuladorClient &cliente, const char *campo)
 QStringList todas(const char *valor)
 {
     return QStringList(4, QString::fromLatin1(valor));
+}
+
+// Um campo dos quatro vidros e do porta-malas, na ordem do contrato.
+QStringList pecas(const SimuladorClient &cliente, const char *campo)
+{
+    QStringList valores;
+    for (const QVariant &peca : cliente.pecas())
+        valores << peca.toMap().value(campo).toString();
+    return valores;
 }
 
 } // namespace
@@ -67,7 +76,43 @@ private slots:
         QVERIFY(cliente.condicaoSegura());
         QCOMPARE(cliente.velocidade(), 0.0);
         QVERIFY(!cliente.soMotorista());
+        QCOMPARE(pecas(cliente, "id"),
+                 (QStringList{"window.front_left", "window.front_right", "window.rear_left",
+                              "window.rear_right", "trunk"}));
+        QCOMPARE(pecas(cliente, "aberta"), QStringList(5, "closed"));
+        QCOMPARE(pecas(cliente, "obstaculo"), QStringList(5, "false"));
+        QVERIFY(cliente.ignicao());
+        QVERIFY(cliente.posicaoVidros());
         QVERIFY(cliente.erro().isEmpty());
+    }
+
+    void vidrosEPortaMalas()
+    {
+        // Leitura periódica de 60 s: o painel relê sozinho depois de cada alteração.
+        iniciarCore({"--veiculo-virtual"});
+        SimuladorClient cliente(QDBusConnection::sessionBus(), 60000, 300);
+        QTRY_COMPARE_WITH_TIMEOUT(cliente.conexao(), SimuladorClient::Conectado, 3000);
+
+        cliente.abrirPeca("window.rear_left", true);
+        cliente.abrirPeca("trunk", true);
+        cliente.definirObstaculo("window.rear_left", true);
+        QTRY_COMPARE_WITH_TIMEOUT(pecas(cliente, "obstaculo"),
+                                  (QStringList{"false", "false", "true", "false", "false"}), 2000);
+        QCOMPARE(pecas(cliente, "aberta"),
+                 (QStringList{"closed", "closed", "open", "closed", "open"}));
+        cliente.definirIgnicao(false);
+        QTRY_VERIFY_WITH_TIMEOUT(!cliente.ignicao(), 2000);
+
+        // Sem a posição informada, a HMI lê desconhecido; o painel continua com o real.
+        cliente.definirPosicaoVidros(false);
+        QTRY_VERIFY_WITH_TIMEOUT(!cliente.posicaoVidros(), 2000);
+        QCOMPARE(pecas(cliente, "aberta").at(2), QStringLiteral("open"));
+        QVERIFY(cliente.erro().isEmpty());
+
+        cliente.definirObstaculo("trunk", true);
+        QTRY_VERIFY_WITH_TIMEOUT(cliente.erro().contains("não é um vidro"), 2000);
+        cliente.abrirPeca("door.front_left", true);
+        QTRY_VERIFY_WITH_TIMEOUT(cliente.erro().contains("peça desconhecida"), 2000);
     }
 
     void alteracoes()
@@ -131,7 +176,7 @@ private slots:
 
     void mudancaPorOutroCliente()
     {
-        // O comando da HMI chega ao painel pelo sinal Changed, sem esperar a leitura de 60 s.
+        // Os comandos da HMI chegam ao painel pelos sinais Changed, sem esperar a leitura de 60 s.
         iniciarCore({"--veiculo-virtual"});
         SimuladorClient cliente(QDBusConnection::sessionBus(), 60000, 300);
         QTRY_COMPARE_WITH_TIMEOUT(cliente.conexao(), SimuladorClient::Conectado, 3000);
@@ -140,6 +185,13 @@ private slots:
         QCOMPARE(QDBusConnection::sessionBus().call(destravar).arguments().value(0).toString(),
                  QStringLiteral("confirmed"));
         QTRY_COMPARE_WITH_TIMEOUT(coluna(cliente, "trava"), todas("unlocked"), 2000);
+
+        QDBusMessage abrir = QDBusMessage::createMethodCall(
+            "org.cronos.Core", "/org/cronos/Core/Body", "org.cronos.Body1", "Open");
+        abrir.setArguments({"window.front_right"});
+        QCOMPARE(QDBusConnection::sessionBus().call(abrir).arguments().value(0).toString(),
+                 QStringLiteral("confirmed"));
+        QTRY_COMPARE_WITH_TIMEOUT(pecas(cliente, "aberta").at(1), QStringLiteral("open"), 2000);
     }
 
     void coreSemVeiculoVirtual()
@@ -148,6 +200,7 @@ private slots:
         SimuladorClient cliente(QDBusConnection::sessionBus(), 100, 300);
         QTRY_COMPARE_WITH_TIMEOUT(cliente.conexao(), SimuladorClient::SemVeiculo, 3000);
         QVERIFY(cliente.portas().isEmpty());
+        QVERIFY(cliente.pecas().isEmpty());
         cliente.chaveDestravar();
         QTRY_VERIFY_WITH_TIMEOUT(!cliente.erro().isEmpty(), 2000);
     }

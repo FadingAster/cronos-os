@@ -1,5 +1,5 @@
-//! Domínio veículo: portas e travas (OS-002). Define o modelo e a regra comum de comando;
-//! os estados vêm de um adaptador, hoje só o veículo virtual.
+//! Domínio veículo: portas e travas (OS-002), vidros e porta-malas (OS-007). Define o modelo
+//! e a regra comum de comando; os estados vêm de um adaptador, hoje só o veículo virtual.
 //! A granularidade física do travamento do Cronos é desconhecida: a trava é informada por
 //! porta, e o comando vale para o veículo inteiro.
 
@@ -104,10 +104,102 @@ impl LockCommand {
     }
 }
 
+/// Os quatro vidros elétricos e o porta-malas. A ordem de `ALL` é a ordem do contrato e o
+/// índice no estado do adaptador.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum BodyId {
+    WindowFrontLeft,
+    WindowFrontRight,
+    WindowRearLeft,
+    WindowRearRight,
+    Trunk,
+}
+
+impl BodyId {
+    pub const ALL: [BodyId; 5] = [
+        Self::WindowFrontLeft,
+        Self::WindowFrontRight,
+        Self::WindowRearLeft,
+        Self::WindowRearRight,
+        Self::Trunk,
+    ];
+
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::WindowFrontLeft => "window.front_left",
+            Self::WindowFrontRight => "window.front_right",
+            Self::WindowRearLeft => "window.rear_left",
+            Self::WindowRearRight => "window.rear_right",
+            Self::Trunk => "trunk",
+        }
+    }
+
+    pub fn parse(id: &str) -> Option<Self> {
+        Self::ALL.into_iter().find(|part| part.as_str() == id)
+    }
+}
+
+/// Um vidro ou o porta-malas lido. Sem leitura, `available` é falso e o estado vem
+/// desconhecido. Vidro "open" é qualquer posição que não seja fechado.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Part {
+    pub available: bool,
+    pub opening: Opening,
+}
+
+/// Estado observado dos vidros e do porta-malas, na ordem de `BodyId::ALL`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Body {
+    pub parts: [Part; 5],
+}
+
+impl Body {
+    pub fn get(&self, id: BodyId) -> Part {
+        self.parts[id as usize]
+    }
+}
+
+/// Comando explícito para um vidro ou o porta-malas.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum BodyCommand {
+    Open,
+    Close,
+}
+
+impl BodyCommand {
+    pub fn target(self) -> Opening {
+        match self {
+            Self::Open => Opening::Open,
+            Self::Close => Opening::Closed,
+        }
+    }
+}
+
+/// Comando aceito: confirmado pela leitura, ou só enviado quando o carro não informa o
+/// estado da peça (posição dos vidros desconhecida). "Enviado" nunca é sucesso confirmado.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Outcome {
+    Confirmed,
+    Sent,
+}
+
+impl Outcome {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Confirmed => "confirmed",
+            Self::Sent => "sent",
+        }
+    }
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Rejection {
     Unavailable,
     UnsafeCondition,
+    IgnitionOff,
+    VehicleMoving,
+    PinchProtection,
+    NotSupported,
 }
 
 impl Rejection {
@@ -115,6 +207,10 @@ impl Rejection {
         match self {
             Self::Unavailable => "unavailable",
             Self::UnsafeCondition => "unsafe_condition",
+            Self::IgnitionOff => "ignition_off",
+            Self::VehicleMoving => "vehicle_moving",
+            Self::PinchProtection => "pinch_protection",
+            Self::NotSupported => "not_supported",
         }
     }
 }
@@ -147,6 +243,11 @@ mod tests {
         }
         assert_eq!(DoorId::parse("door.trunk"), None);
         assert_eq!(DoorId::parse(""), None);
+        for id in BodyId::ALL {
+            assert_eq!(BodyId::parse(id.as_str()), Some(id));
+        }
+        assert_eq!(BodyId::parse("door.front_left"), None);
+        assert_eq!(BodyId::parse("window"), None);
     }
 
     #[test]
