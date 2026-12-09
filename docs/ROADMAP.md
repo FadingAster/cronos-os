@@ -80,7 +80,10 @@ Antes do OS-006, o proprietário pediu uma pesquisa sobre os sistemas do carro. 
 Próximos passos, nesta ordem:
 
 1. As observações do proprietário no carro, listadas no VEH-MAN-01. Feitas em parte em 09/12 (VEH-OBS-01). Faltam o menu "Portas e Travas" do painel e os menus da Uconnect.
-2. O suplemento da Uconnect.
+2. O suplemento da Uconnect. **Feito em 09/12** com o manual da Uconnect 7" do Argo, porque não há um publicado para o Cronos 2024 ([VEH-UCO-01](VEHICLE.md#212-configurações-do-carro-que-passam-pela-uconnect)). Sem a Uconnect, o carro perde três coisas:
+   - o ajuste "só som / som + arcos" do sensor de ré;
+   - a exibição de chamadas e navegação no painel;
+   - a redução do volume durante o apito do sensor.
 3. O ajuste do veículo virtual. **Feito em 09/12**:
    - velocidade e travamento automático a 20 km/h;
    - botões da chave;

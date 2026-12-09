@@ -59,7 +59,38 @@ O manual não fala em ângulo de esterçamento. A disponibilidade desse dado con
 5. Respondido: o painel indica qual porta está aberta.
 6. **Pendente:** no menu de configurações da Uconnect, quais opções existem sobre portas, luzes e sensores de estacionamento?
 
-**Próxima ação.** Com as respostas, ajustar o veículo virtual: cada comportamento documentado e não confirmado entra como opção que se liga e desliga. Ler também o suplemento da Uconnect. Depois disso, o OS-006 (painel de desenvolvimento) já nasce com os controles certos.
+**Próxima ação.** Com as respostas, ajustar o veículo virtual: cada comportamento documentado e não confirmado entra como opção que se liga e desliga. Ler também o suplemento da Uconnect. Depois disso, o OS-006 (painel de desenvolvimento) já nasce com os controles certos. *(09/12: veículo virtual ajustado e suplemento lido; ver 2.1.2.)*
+
+### 2.1.2. Configurações do carro que passam pela Uconnect
+
+**VEH-UCO-01 · 09/12/2026 · Menus do painel e da Uconnect 7".** Atributos:
+
+- Evidência **CONFIRMADO** para o que os dois documentos dizem. **PROVÁVEL** que o menu da Uconnect se aplique a este carro, porque a fonte é de outro modelo e de outra época. **DESCONHECIDO** para a unidade do proprietário, até a pergunta 6 do VEH-MAN-01.
+- Trabalho **EM PESQUISA**.
+- Escopo **SUGERIDO**.
+
+**Fontes e método.**
+
+- **Uconnect.** A Fiat não publica um suplemento da Uconnect só para o Cronos 2024. Procurei nos sites da Fiat Brasil, da Fiat Argentina e no portal de pós-venda eLum. O documento oficial mais próximo é o manual da Uconnect 7" da Fiat Argentina, feito para o Argo: edição 60355971, X/2017, em espanhol, SHA-256 `58891eea…` ([PDF](https://servicios.fiat.com.ar/content/dam/fiat/argentina/manuales/argo/Fiat%20Argo%20-%20Uconnect.pdf)).
+  - Argo e Cronos compartilham a central de 7". Isso é relato de fórum, não confirmação.
+  - A central do Cronos 2024 tem Android Auto e CarPlay sem fio, segundo o [site oficial](https://cronos.fiat.com.br/), então pode ser uma versão mais nova que a de 2017.
+- **Painel.** O menu do painel foi lido no manual do Cronos 2024 (pp. C-5 a C-10). As páginas citadas abaixo são as impressas em cada manual.
+
+| Configuração | Painel do Cronos 2024 | Uconnect 7" (manual do Argo) | Ao retirar a Uconnect |
+|---|---|---|---|
+| Portas e travas: travamento automático, destravar ao sair, luzes ao trancar, destravar só o motorista, Passive Entry | Sim (C-10) | Sim (C-24, C-25) | Continuam ajustáveis pelo painel |
+| Luzes: sensibilidade do sensor dos faróis, tempo dos faróis após desligar, luzes internas | Sim (C-9, C-10) | Sim, mais liga/desliga da DRL e das luzes de cortesia e curva, "donde previsto" (C-24) | A maior parte continua no painel. DRL e luzes de cortesia só aparecem na Uconnect, se existirem neste carro |
+| Sensor de ré: volume do apito | Sim, "Vol. ParkS. tras." (C-9) | Sim (C-23) | Continua no painel |
+| Sensor de ré: só som, ou som + arcos no painel | Não. O manual do Cronos manda ajustar na Uconnect (E-23) | Sim, "Sólo aviso" ou "Aviso + imagen" (C-23) | **Só existe na Uconnect.** Sem ela, fica preso no último valor. O proprietário vê os arcos (VEH-PARK-01), então hoje está em som + painel. Mudar isso no Cronos OS exigiria escrever na rede do carro, fase futura e só com autorização |
+| Idioma, unidades, hora e data | Sim (C-8, C-9) | Sim (C-21 a C-23) | Continuam no painel. O Cronos OS terá as próprias |
+| Airbag do passageiro, aviso do cinto, volume dos avisos, sensor de chuva | Sim, só no painel (C-9) | Sensor de chuva sim | Nada muda. O airbag está **fora do escopo** do Cronos OS |
+| Chamadas e navegação mostradas no painel ("Ver telefone", "Ver navegação") | Sim. O painel mostra o que recebe da Uconnect (C-8, C-9) | Fonte dos dados | **O painel deixa de mostrar chamadas e navegação.** Repor isso exigiria o Cronos OS enviar dados ao painel pela rede. Hoje é **DESCONHECIDO** se isso é viável |
+| Funções da própria central: volume conforme a velocidade, tempo ligada após desligar o carro (60 min), brilho e som da tela, projeção automática do celular | Não | Sim (C-22, C-26) | O Cronos OS precisa ter as suas (backlog de mídia e sistema) |
+| Baixar o volume quando o sensor de ré apita | Não | É a Uconnect que faz (manual do Cronos, E-23) | O Cronos OS precisa saber quando o sensor apita e baixar a mídia (OS-013 e OS-014) |
+
+**Dados que o painel mostra** (pp. C-6, C-7): consumo instantâneo e médio, autonomia, pressão dos pneus pelo sistema indireto iTPMS (se equipado), horas do motor, temperatura do óleo (se equipado), revisão e tensão da bateria. São candidatos à telemetria do OS-009. A origem de cada um é **DESCONHECIDA**.
+
+**Próxima ação.** Confirmar no carro (pergunta 6 do VEH-MAN-01) se o menu da Uconnect do Cronos 2024 tem estes itens. Em especial, o tipo de aviso do sensor de ré e a DRL.
 
 ### 2.2. Identificação pendente
 
