@@ -1,6 +1,90 @@
 # Cronos Core
 
+## Estrutura do código (09/12/2026)
+
+Um único executável, `cronos-core`, dividido em pastas por responsabilidade, como propõe a [arquitetura](../../../docs/ARCHITECTURE.md#organização-interna-proposta-criar-somente-conforme-necessidade). Só existem as pastas que já têm código. Os demais módulos da proposta (clima, áudio, conectividade etc.) entram quando houver um caso concreto.
+
+| Arquivo | Papel |
+|---|---|
+| `src/main.rs` | Inicialização: argumentos, conexão D-Bus e registro dos objetos |
+| `src/system.rs` | Domínio sistema: leitura de `/proc/uptime` |
+| `src/vehicle.rs` | Domínio veículo: portas, travas e a regra comum dos comandos |
+| `src/adapters/virtual_vehicle.rs` | Veículo virtual: estado em memória, determinístico, sem acesso físico |
+| `src/ipc/` | Fronteira D-Bus: nomes no barramento, `System1`, `Doors1` e `Simulator1` |
+
+**Uso:** `cronos-core [--veiculo-virtual] [fonte-do-uptime]`. Sem `--veiculo-virtual`, o Core não oferece nenhum estado ou comando de veículo. **Testes:** [`../testar-0.1.sh`](../testar-0.1.sh) roda os testes do Core e os da HMI.
+
+## Portas e travas do veículo virtual
+
+**OS-002 a OS-004 · 09/12/2026 · `cronos-core` 0.1.0.** Atributos:
+
+- Evidência **CONFIRMADO** no Ubuntu 24.04 do WSL2, num barramento de sessão isolado.
+- Trabalho **EM TESTE**: falta a revisão do proprietário, e o código não rodou no AGL.
+- Escopo **APROVADO**: é a primeira tarefa autorizada do [roadmap](../../../docs/ROADMAP.md#primeira-tarefa-autorizada--os-001-a-os-005-door-system-veículo-virtual).
+
+**Contrato.** Os nomes são provisórios, como os do 0.1. O sufixo 1 é a versão da interface.
+
+| Objeto e interface | Membro | Assinatura |
+|---|---|---|
+| `/org/cronos/Core/Doors` · `org.cronos.Doors1` | `ReadDoors()` | `→ a(s id, s status, s open, s lock, s source, x observed_at_unix_ms)` |
+| | `Lock()` e `Unlock()` | `→ (s result, s reason)` |
+| | sinal `Changed` | `a(sssssx)`, no mesmo formato de `ReadDoors` |
+| `/org/cronos/Core/Simulator` · `org.cronos.Simulator1` | `SetDoorOpen(s door, b open)`, `SetAvailable(b available)`, `SetSafeCondition(b confirmed)` | sem retorno; porta desconhecida → `InvalidArgs` |
+
+- **Portas:** `door.front_left`, `door.front_right`, `door.rear_left` e `door.rear_right`, sempre nesta ordem.
+- **Campos:**
+  - `status` é `available` ou `unavailable`;
+  - `open` é `open`, `closed` ou `unknown`;
+  - `lock` é `locked`, `unlocked` ou `unknown`, separado da abertura;
+  - `source` é `simulator`.
+
+  Com `unavailable`, `open` e `lock` vêm `unknown` e o instante vem 0.
+- **Comandos:**
+  - São explícitos, sem alternância. O Core responde depois de executar: `("confirmed", "")` ou `("rejected", motivo)`.
+  - Motivos: `unavailable` (fonte indisponível) e `unsafe_condition` (condição segura simulada não confirmada).
+  - O comando vale para as quatro portas. A trava é informada por porta, porque a granularidade física do travamento do Cronos é **DESCONHECIDA**.
+- **Notificação:** `Changed` sai só quando o estado observado muda (abertura, trava ou disponibilidade). Comando rejeitado não emite sinal.
+- **Veículo virtual:**
+  - O estado inicial é fixo: fonte disponível, condição segura confirmada, portas fechadas e travadas.
+  - Com a fonte indisponível, a leitura vem desconhecida. Quando a fonte volta, a leitura mostra de novo o estado guardado.
+  - `Simulator1` só existe com `--veiculo-virtual`. Ele serve aos testes e ao futuro painel de desenvolvimento (OS-006).
+
+**Resultados.**
+
+- **`cargo test`:** 9 testes passam:
+  - 2 do uptime, que só mudaram de arquivo;
+  - 2 do domínio: identificadores e regra dos comandos;
+  - 5 do veículo virtual: estado inicial, portas independentes, travar e destravar, fonte indisponível e condição insegura.
+- **`dbus-send`** no barramento isolado:
+  - sem a opção, `ReadDoors` respondeu `org.freedesktop.DBus.Error.UnknownObject` e `ReadUptime` continuou disponível;
+  - com a opção, saíram a leitura inicial, `SetDoorOpen` aceito, `door.trunk` recusado com `InvalidArgs`, `Unlock` confirmado, `Lock` rejeitado com `unsafe_condition` e depois com `unavailable`, e a leitura indisponível com `unknown` e instante 0;
+  - o `dbus-monitor` registrou 3 sinais `Changed`, um por mudança observada.
+- **Uptime:** a divisão em módulos não mudou o contrato de `ReadUptime`. Os 7 testes do OS-HMI-01 passaram de novo.
+- **Testes com a HMI:** estão em [OS-HMI-02](../hmi/app/README.md#os-hmi-02--09122026--portas-do-veículo-virtual).
+- **Compilação:** release sem warnings; executável de 16,6 MB, sem strip.
+
+**Limitações.**
+
+- Um comando que expira na HMI ainda pode ser executado depois, se o Core estava travado e voltar. O teste `prazoEsgotadoSemSucessoFalso` mostra esse caso. A HMI não informa sucesso, e o estado aparece pela leitura. Antes de qualquer atuação real, vale avaliar um prazo de validade no próprio comando.
+- O IPC usa o veículo virtual diretamente (comentário `shortcut` em `ipc/doors.rs`). Um trait de adaptador entra com o primeiro adaptador real.
+- Política do barramento, permissões e autorização dos comandos continuam pendentes, como no 0.1.
+
+**Arquivos (SHA-256).**
+
+| Arquivo | Hash |
+|---|---|
+| `src/main.rs` | `9fd44846…` |
+| `src/system.rs` | `f37a0cc8…` |
+| `src/vehicle.rs` | `68b64b7d…` |
+| `src/adapters/virtual_vehicle.rs` | `5e65557e…` |
+| `src/ipc/mod.rs` | `375a14ae…` |
+| `src/ipc/system.rs` | `11883dca…` |
+| `src/ipc/doors.rs` | `affb7e38…` |
+| `src/ipc/simulator.rs` | `c51b04c0…` |
+
 ## Serviço D-Bus do marco 0.1
+
+O código desta seção ficava todo em `src/main.rs` (SHA-256 `c3ea890a…`). Em 09/12/2026 ele foi dividido entre `system.rs` e `ipc/system.rs`, sem mudar o contrato.
 
 **OS-CORE-02 · 08/12/2026 · `cronos-core` 0.1.0.** Atributos:
 

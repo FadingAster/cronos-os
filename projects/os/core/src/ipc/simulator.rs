@@ -1,0 +1,54 @@
+//! org.cronos.Simulator1: controle do veículo virtual para testes e desenvolvimento.
+//! Servido só com --veiculo-virtual; as mudanças chegam aos clientes pelo Doors1.Changed.
+use zbus::object_server::SignalContext;
+use zbus::{fdo, Connection};
+
+use super::doors::{apply, Shared};
+use super::DOORS_PATH;
+use crate::adapters::virtual_vehicle::VirtualVehicle;
+use crate::vehicle::DoorId;
+
+pub struct Simulator {
+    pub vehicle: Shared,
+}
+
+impl Simulator {
+    async fn change(
+        &self,
+        conn: &Connection,
+        change: impl FnOnce(&mut VirtualVehicle) + Send,
+    ) -> fdo::Result<()> {
+        let ctxt = SignalContext::new(conn, DOORS_PATH).map_err(|e| fdo::Error::Failed(e.to_string()))?;
+        apply(&self.vehicle, &ctxt, change).await;
+        Ok(())
+    }
+}
+
+#[zbus::interface(name = "org.cronos.Simulator1")]
+impl Simulator {
+    /// Abre (true) ou fecha (false) uma porta.
+    async fn set_door_open(
+        &self,
+        door: String,
+        open: bool,
+        #[zbus(connection)] conn: &Connection,
+    ) -> fdo::Result<()> {
+        let id = DoorId::parse(&door)
+            .ok_or_else(|| fdo::Error::InvalidArgs(format!("porta desconhecida: {door}")))?;
+        self.change(conn, move |vehicle| vehicle.set_door_open(id, open)).await
+    }
+
+    /// Liga ou desliga a fonte dos estados das portas.
+    async fn set_available(&self, available: bool, #[zbus(connection)] conn: &Connection) -> fdo::Result<()> {
+        self.change(conn, move |vehicle| vehicle.set_available(available)).await
+    }
+
+    /// Confirma ou retira a condição segura simulada que os comandos exigem.
+    async fn set_safe_condition(
+        &self,
+        confirmed: bool,
+        #[zbus(connection)] conn: &Connection,
+    ) -> fdo::Result<()> {
+        self.change(conn, move |vehicle| vehicle.set_safe_condition(confirmed)).await
+    }
+}

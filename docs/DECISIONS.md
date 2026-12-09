@@ -43,6 +43,22 @@
   - as propostas de toque simples e rotação manual;
   - Light Studio / Show Mode, que fica no backlog e depende de BCM + OS.
 
+## Decisões de 09/12/2026: Door System no veículo virtual (OS-001 a OS-005)
+
+- **Prioridade funcional por fatias verticais (APROVADO).** Registrada pelo proprietário no [roadmap](ROADMAP.md#prioridade-vigente--desenvolvimento-funcional-incremental-09122026), no commit `0edd330`. Ela substitui a prioridade de planejamento de interfaces de 07/12. A primeira tarefa autorizada vai do OS-001 ao OS-005.
+- **Divisão do código em pastas (APROVADO / aplicado).** O proprietário pediu para dividir a implementação em pastas e verificar a arquitetura.
+  - Core: `system.rs`, `vehicle.rs`, `adapters/` e `ipc/`.
+  - Aplicação Qt: `ipc/`, `qml/` e `testes/`.
+
+  A divisão segue a [organização interna proposta](ARCHITECTURE.md#organização-interna-proposta-criar-somente-conforme-necessidade). Nenhuma pasta foi criada vazia. Os módulos de clima, áudio, conectividade e os demais continuam sem pasta até haver caso concreto. As pastas de primeiro nível (`core`, `hmi`, `mobile`, `hardware`) não mudaram.
+- **Contrato das portas (PROPOSTO, a revisar pelo proprietário).** O texto completo está no [Core](../projects/os/core/README.md#portas-e-travas-do-veículo-virtual). Escolhas feitas nesta sessão e suas alternativas:
+  - **Trava informada por porta, comando para o veículo inteiro.** A granularidade física é desconhecida. Alternativa: comando por porta, que fica para quando a capacidade física for confirmada.
+  - **Dois métodos explícitos, `Lock` e `Unlock`, que respondem depois da execução** (`confirmed` ou `rejected` com motivo). Alternativas: um método com argumento de ação, ou resposta imediata com confirmação só pelo sinal. A escolha evita alternância implícita e deixa o resultado na própria chamada.
+  - **Notificação pelo sinal `Changed` com o estado completo, mais a leitura periódica na HMI.** A leitura detecta Core ausente ou travado, que um sinal sozinho não revela. Alternativa: propriedades D-Bus com `PropertiesChanged`.
+  - **Comandos só no modo simulação:** o objeto `Doors1` só existe com `cronos-core --veiculo-virtual`. Alternativa: servir sempre o objeto, com tudo indisponível fora da simulação.
+  - **Mudanças de teste por `org.cronos.Simulator1`**, servido só nesse modo. Também serve ao OS-006. Alternativa: arquivo de cenário na inicialização, que não permite mudanças durante o teste.
+  - **Pendente:** prazo de validade no próprio comando. Hoje, um comando que expira na HMI ainda pode ser executado se o Core travado voltar. A tela não mostra sucesso nesse caso.
+
 O restante deste documento é histórico, exceto as seções do modelo 3D e dos plugins de agente de 07 e 08/12/2026, trazidas da `main` local, que seguem vigentes. Decisões conflitantes de Flutter na HMI e reaproveitamento Uconnect foram superadas; testes e fontes continuam válidos no escopo original.
 
 ## 12. Registro das decisões e limitações desta revisão

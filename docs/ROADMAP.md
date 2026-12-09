@@ -56,6 +56,20 @@ A primeira versão estável exige funções essenciais aprovadas, testes de regr
 
 **Aceite:** Core e HMI demonstram o ciclo solicitação → validação → execução simulada → confirmação/evento → atualização visual, e distinguem falha de sucesso. Testes de regressão e recuperação executados e documentados para declarar validado. Se ambiente impedir, entregar código/testes e marcar bloqueio explicitamente. A implantação no veículo real não faz parte desta entrega.
 
+**Situação em 09/12/2026.** Os testes rodaram no Ubuntu 24.04 do WSL2 (Qt 6.4.2, Rust 1.75, D-Bus 1.14.10), num barramento de sessão isolado. Nada rodou no AGL nem no veículo.
+
+| ID | Situação | Evidência |
+|---|---|---|
+| OS-001 | **VALIDADO** no WSL: `testar-0.1.sh` repetiu os 2 testes do `cargo` e os 7 do QtTest de 08/12 antes de qualquer mudança | [Core](../projects/os/core/README.md), [aplicação Qt](../projects/os/hmi/app/README.md) |
+| OS-002 | **EM TESTE**: contrato `org.cronos.Doors1` (leitura, `Lock`/`Unlock`, sinal `Changed`) definido e conferido com `dbus-send` | [Contrato](../projects/os/core/README.md#portas-e-travas-do-veículo-virtual) |
+| OS-003 | **EM TESTE**: veículo virtual em memória e determinístico, com controle por `org.cronos.Simulator1` | 5 testes do `cargo` |
+| OS-004 | **EM TESTE**: quatro portas, travar/destravar confirmado ou rejeitado | 2 testes do `cargo` e o `dbus-send` |
+| OS-005 | **EM TESTE**: cliente Qt D-Bus e painel QML provisório | 10 casos do QtTest, passaram 5 de 5 vezes; [capturas](../projects/os/hmi/app/README.md#os-hmi-02--09122026--portas-do-veículo-virtual) |
+
+O ciclo do aceite foi demonstrado no WSL: solicitação → validação → execução simulada → confirmação e sinal → atualização da tela. Falha e sucesso aparecem separados. A regressão do uptime passou. Para declarar validado faltam a revisão do proprietário e a execução no AGL (fase 08). Limitação conhecida: um comando que expira na HMI ainda pode ser executado depois, se o Core estava travado e voltar; a tela não mostra sucesso nesse caso. Detalhes no [Core](../projects/os/core/README.md#portas-e-travas-do-veículo-virtual).
+
+**Ponto de retomada:** a revisão do proprietário encerra OS-002 a OS-005. Próxima tarefa do backlog: OS-006, o painel de desenvolvimento, que pode usar a interface `org.cronos.Simulator1` que já existe.
+
 ---
 
 ## Histórico — prioridade de planejamento de interfaces (07/12/2026)

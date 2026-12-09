@@ -2,7 +2,7 @@
 
 ## Atualização de direção — 07/12/2026
 
-O Cronos OS adota interface própria Qt Quick/QML/Quick 3D, Core Rust separado via D-Bus, AGL/Yocto e MapLibre. A Uconnect original será retirada e guardada, sem reaproveitamento obrigatório. Preservar suas funções essenciais conforme validação. Prioridade atual: planejamento das interfaces antes da implementação. Consulte [design e decisões visuais](projects/os/hmi/DESIGN.md), [roadmap vigente](docs/ROADMAP.md) e [arquitetura](docs/ARCHITECTURE.md). O restante do README preserva o estado de pesquisa histórico de 03/12/2026.
+O Cronos OS adota interface própria Qt Quick/QML/Quick 3D, Core Rust separado via D-Bus, AGL/Yocto e MapLibre. A Uconnect original será retirada e guardada, sem reaproveitamento obrigatório. Preservar suas funções essenciais conforme validação. A prioridade de 07/12, planejar as interfaces antes da implementação, foi substituída em 09/12/2026 pelo desenvolvimento funcional por fatias verticais, a começar pelas portas do veículo virtual. Consulte [design e decisões visuais](projects/os/hmi/DESIGN.md), [roadmap vigente](docs/ROADMAP.md) e [arquitetura](docs/ARCHITECTURE.md). O restante do README preserva o estado de pesquisa histórico de 03/12/2026.
 
 ## 1. Objetivo e princípios
 

@@ -1,4 +1,5 @@
 #include "coreclient.h"
+#include "portasclient.h"
 
 #include <QDBusConnection>
 #include <QGuiApplication>
@@ -8,7 +9,9 @@ int main(int argc, char *argv[])
 {
     QGuiApplication app(argc, argv);
     CoreClient core(QDBusConnection::sessionBus());
+    PortasClient portas(QDBusConnection::sessionBus());
     qmlRegisterSingletonInstance("Cronos", 1, 0, "Core", &core);
+    qmlRegisterSingletonInstance("Cronos", 1, 0, "Portas", &portas);
     QQmlApplicationEngine engine;
     engine.load(QUrl(QStringLiteral("qrc:/Main.qml")));
     if (engine.rootObjects().isEmpty())

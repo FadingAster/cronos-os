@@ -1,74 +1,41 @@
-//! Cronos Core: serviço D-Bus somente leitura do marco 0.1.
-//! Uso: cronos-core [fonte]. A fonte padrão é /proc/uptime; outra fonte serve para testar
-//! a resposta de dado indisponível.
+//! Cronos Core: serviço D-Bus do Cronos OS. Só inicialização; a lógica fica nos módulos.
+//! Uso: cronos-core [--veiculo-virtual] [fonte-do-uptime]
+//! - A fonte padrão do uptime é /proc/uptime; outra fonte serve para testar dado indisponível.
+//! - --veiculo-virtual serve as portas (Doors1) e o controle do simulador (Simulator1). Sem a
+//!   opção, o Core não oferece estado nem comando de veículo.
 use std::path::PathBuf;
-use std::time::{SystemTime, UNIX_EPOCH};
-use std::{env, fs, thread};
+use std::sync::{Arc, Mutex};
+use std::{env, thread};
 
-const UPTIME_SOURCE: &str = "/proc/uptime";
-// Nomes provisórios, a revisar antes do empacotamento no AGL.
-const BUS_NAME: &str = "org.cronos.Core";
-const OBJECT_PATH: &str = "/org/cronos/Core/System";
-
-fn parse_uptime_seconds(contents: &str) -> Option<f64> {
-    let seconds = contents.split_whitespace().next()?.parse::<f64>().ok()?;
-    (seconds.is_finite() && seconds >= 0.0).then_some(seconds)
+mod ipc;
+mod system;
+mod vehicle;
+mod adapters {
+    pub mod virtual_vehicle;
 }
 
-struct System {
-    source: PathBuf,
-}
+use adapters::virtual_vehicle::VirtualVehicle;
 
-#[zbus::interface(name = "org.cronos.System1")]
-impl System {
-    /// Leitura no contrato do protótipo. `value` só vale com `status` "available".
-    #[zbus(out_args("id", "status", "value", "unit", "source", "observed_at_unix_ms"))]
-    fn read_uptime(&self) -> (String, String, f64, String, String, i64) {
-        let uptime = fs::read_to_string(&self.source)
-            .ok()
-            .and_then(|contents| parse_uptime_seconds(&contents));
-        let observed_at = SystemTime::now().duration_since(UNIX_EPOCH).ok();
-        let (status, value, observed_at_unix_ms) = match (uptime, observed_at) {
-            (Some(seconds), Some(time)) => ("available", seconds, time.as_millis() as i64),
-            _ => ("unavailable", 0.0, 0),
-        };
-        (
-            "system.uptime".into(),
-            status.into(),
-            value,
-            "s".into(),
-            self.source.display().to_string(),
-            observed_at_unix_ms,
-        )
-    }
-}
+const VIRTUAL_VEHICLE_FLAG: &str = "--veiculo-virtual";
 
 fn main() -> zbus::Result<()> {
-    let source = env::args_os()
-        .nth(1)
-        .map_or_else(|| PathBuf::from(UPTIME_SOURCE), PathBuf::from);
-    let _connection = zbus::blocking::connection::Builder::session()?
-        .serve_at(OBJECT_PATH, System { source })?
-        .name(BUS_NAME)?
-        .build()?;
+    let (flags, args): (Vec<_>, Vec<_>) =
+        env::args_os().skip(1).partition(|arg| *arg == VIRTUAL_VEHICLE_FLAG);
+    let source = args
+        .into_iter()
+        .next()
+        .map_or_else(|| PathBuf::from(system::UPTIME_SOURCE), PathBuf::from);
+
+    let mut builder = zbus::blocking::connection::Builder::session()?
+        .serve_at(ipc::SYSTEM_PATH, ipc::system::System { source })?;
+    if !flags.is_empty() {
+        let vehicle = Arc::new(Mutex::new(VirtualVehicle::default()));
+        builder = builder
+            .serve_at(ipc::DOORS_PATH, ipc::doors::Doors { vehicle: vehicle.clone() })?
+            .serve_at(ipc::SIMULATOR_PATH, ipc::simulator::Simulator { vehicle })?;
+    }
+    let _connection = builder.name(ipc::BUS_NAME)?.build()?;
     loop {
         thread::park();
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::parse_uptime_seconds;
-
-    #[test]
-    fn le_o_primeiro_campo() {
-        assert_eq!(parse_uptime_seconds("14.89 52.10\n"), Some(14.89));
-    }
-
-    #[test]
-    fn recusa_conteudo_invalido() {
-        for contents in ["", "\n", "abc 1.0", "-1.0 2.0", "NaN 1.0", "inf 1.0"] {
-            assert_eq!(parse_uptime_seconds(contents), None, "{contents:?}");
-        }
     }
 }

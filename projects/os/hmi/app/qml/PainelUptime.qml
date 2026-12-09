@@ -1,15 +1,8 @@
 import QtQuick
-import QtQuick.Window
 import Cronos
 
-// Tela de teste do marco 0.1. Não é a Home aprovada em DESIGN.md.
-Window {
-    width: 1280
-    height: 720
-    visible: true
-    title: "Cronos OS · fundação 0.1"
-    color: "#F8F7FC"
-
+// Painel do marco 0.1: tempo de atividade lido do Core.
+Item {
     function duracao(segundos) {
         const t = Math.floor(segundos)
         const h = Math.floor(t / 3600)
@@ -40,7 +33,7 @@ Window {
             anchors.horizontalCenter: parent.horizontalCenter
             text: rotulo()
             color: Core.estado === Core.Disponivel ? "#7835D5" : "#211933"
-            font.pixelSize: Core.estado === Core.Disponivel ? 96 : 48
+            font.pixelSize: Core.estado === Core.Disponivel ? 96 : 40
         }
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
@@ -49,15 +42,5 @@ Window {
             opacity: 0.6
             font.pixelSize: 20
         }
-    }
-
-    Text {
-        anchors.bottom: parent.bottom
-        anchors.horizontalCenter: parent.horizontalCenter
-        anchors.bottomMargin: 24
-        text: "Tela de teste do marco 0.1 · leitura real do Cronos Core por D-Bus"
-        color: "#211933"
-        opacity: 0.5
-        font.pixelSize: 16
     }
 }

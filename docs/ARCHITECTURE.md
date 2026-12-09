@@ -50,6 +50,8 @@ HMI e Core são inicialmente dois processos próprios principais no SBC, não co
 | Core / adapters | Interfaces com Linux, simulador, CAN e serviços externos |
 | Core / ipc | Fronteira local, serialização, validação e autorização |
 
+**Situação em 09/12/2026:** existem no Core `system`, `vehicle`, `adapters` (só o veículo virtual) e `ipc`, e na aplicação Qt de testes `ipc/`, `qml/` e `testes/`. Ver [Core](../projects/os/core/README.md#estrutura-do-código-09122026) e [aplicação Qt](../projects/os/hmi/app/README.md#estrutura). Os demais componentes da tabela continuam como proposta.
+
 A estrutura atual de diretórios é preservada. Não criar esqueletos de módulos vazios. A organização acima é uma proposta de implementação, não uma obrigação de criar pastas ou dependências já. MVVM no frontend e portas/adaptadores no backend são padrões candidatos, usados proporcionalmente à complexidade.
 
 ### Dados e comunicação

@@ -13,6 +13,8 @@ HMI embarcada em Qt Quick/QML e Qt Quick 3D, com Qt D-Bus e C++ mínimo; Core Ru
 
 O ensaio inclui método, capturas, medições indicativas e pendências. [Ensaio do mestre no Qt Quick 3D](ensaios/quick3d-mestre/README.md)
 
+**OS-HMI-02 · 09/12/2026 · Portas do veículo virtual (OS-005).** Na janela de testes, um painel lê as quatro portas no Core e pede para travar ou destravar. O selo SIMULAÇÃO fica visível. O painel mostra pendência, confirmação, rejeição e falta de conexão, e não antecipa resultado. Os 10 casos de teste passaram no WSL. Falta executar no AGL e a revisão do proprietário. A implementação foi autorizada pela prioridade de 09/12 do [roadmap](../../../docs/ROADMAP.md). [Aplicação Qt](app/README.md#os-hmi-02--09122026--portas-do-veículo-virtual)
+
 **OS-HMI-01 · 08/12/2026 · Marco 0.1, cliente D-Bus e tela de teste.** A aplicação Qt lê o uptime do Core por D-Bus, sem bloquear a interface, e mostra "Dado indisponível" e "Sem conexão com o Core" sem reaproveitar o último valor. Os 5 casos de teste passaram no WSL. Falta executar no AGL. [Aplicação Qt](app/README.md)
 
 As seções antigas abaixo são histórico de pesquisa e preservação. A escolha Flutter/embedders foi substituída; as provas de conceito, fontes e critérios de segurança continuam relevantes. Não interpretar funcionalidades candidatas como aprovadas.
