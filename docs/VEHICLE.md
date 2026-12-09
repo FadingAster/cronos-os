@@ -52,7 +52,7 @@ O manual não fala em ângulo de esterçamento. A disponibilidade desse dado con
 
 **Observações a fazer no carro.** Todas com o carro parado e sem ferramentas. Fotos das telas ajudam. As respostas de 09/12/2026 estão no [VEH-OBS-01](#231-respostas-do-proprietário-de-09122026).
 
-1. **Pendente:** no menu do painel (computador de bordo), há a opção "Portas e Travas"? Quais itens aparecem? Em especial "Destrav. remot." e "Fechamento aut. portas".
+1. **Pendente:** no menu do painel (computador de bordo), há a opção "Portas e Travas"? Quais itens aparecem? Em especial "Destrav. remot." O "Fechamento aut. portas" parece ligado, pelo relato de que o carro trava sozinho ao acelerar.
 2. Respondido: a chave é de lâmina com controle remoto, sem Passive Entry.
 3. Respondido: os vidros traseiros são elétricos. O toque único em cada vidro não foi verificado.
 4. Respondido: o comando de luzes tem a posição automática.
@@ -93,4 +93,6 @@ Magneti Marelli IAW 10GF e Continental Uconnect VP2 são referências de pesquis
 | Chave | Lâmina com botões, sem acesso sem chave | As opções "Passive Entry" do manual não se aplicam. O veículo virtual não precisa delas |
 | Vidros traseiros | Elétricos | Os quatro vidros entram no OS-007. O toque único e a posição de cada vidro continuam por verificar |
 | Luzes | O comando de luzes tem posição automática. O proprietário primeiro achou que as luzes eram manuais, depois confirmou o automático numa posição do comando. A posição exata ficou imprecisa no relato | Reforça (**PROVÁVEL**) que o "sensor de luminosidade" do inventário (2.1) é o sensor crepuscular dos faróis automáticos |
-| Menus | O menu "Portas e Travas" do painel e os menus da Uconnect não foram consultados | Saber se o carro tem "Destrav. remot." e "Fechamento aut. portas" depende da pergunta 1 |
+| Travamento automático | O carro trava sozinho logo depois de uma acelerada ao sair de casa | Combina com o "Autoclose" do manual (cerca de 20 km/h). O recurso fica **PROVÁVEL** presente e ligado nesta unidade. A velocidade exata não foi medida |
+| Destravar só o motorista | Um toque na chave destrava as quatro portas. O proprietário acredita que a opção "Destrav. remot." exista, mas nunca mexeu nela | O comportamento atual é o padrão do manual. A existência da opção continua **DESCONHECIDA** até a pergunta 1 |
+| Menus | O menu "Portas e Travas" do painel e os menus da Uconnect não foram consultados | As perguntas 1 e 6 continuam pendentes |
