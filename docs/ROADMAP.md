@@ -68,7 +68,21 @@ A primeira versão estável exige funções essenciais aprovadas, testes de regr
 
 O ciclo do aceite foi demonstrado no WSL: solicitação → validação → execução simulada → confirmação e sinal → atualização da tela. Falha e sucesso aparecem separados. A regressão do uptime passou. Para declarar validado faltam a revisão do proprietário e a execução no AGL (fase 08). Limitação conhecida: um comando que expira na HMI ainda pode ser executado depois, se o Core estava travado e voltar; a tela não mostra sucesso nesse caso. Detalhes no [Core](../projects/os/core/README.md#portas-e-travas-do-veículo-virtual).
 
-**Ponto de retomada:** a revisão do proprietário encerra OS-002 a OS-005. Próxima tarefa do backlog: OS-006, o painel de desenvolvimento, que pode usar a interface `org.cronos.Simulator1` que já existe.
+**Ponto de retomada:** a revisão do proprietário encerra OS-002 a OS-005.
+
+Antes do OS-006, o proprietário pediu uma pesquisa sobre os sistemas do carro. A primeira rodada, feita no manual oficial, está em [VEH-MAN-01](VEHICLE.md#211-comportamento-documentado-no-manual-oficial-linha-2024). Achados:
+
+- abrir só a porta do motorista é uma opção de menu documentada;
+- o carro trava sozinho a cerca de 20 km/h;
+- o painel indica "porta aberta" sem dizer qual. Isso é um risco para o contrato por porta;
+- a Uconnect abaixa o volume durante o apito da ré.
+
+Próximos passos, nesta ordem:
+
+1. As observações do proprietário no carro, listadas no VEH-MAN-01.
+2. O suplemento da Uconnect.
+3. O ajuste do veículo virtual, com os comportamentos documentados como opções.
+4. O OS-006, o painel de desenvolvimento sobre `org.cronos.Simulator1`.
 
 ---
 

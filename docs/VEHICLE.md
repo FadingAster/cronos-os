@@ -17,6 +17,50 @@ Equipamentos reportados como ausentes: câmera de ré, faróis de neblina, pilot
 
 Esses dados são relatos registrados no documento de origem, não inspeções independentes. Confirmar os equipamentos quando necessário; ausência de um equipamento não implica ausência de suporte eletrônico. A situação de visão 360°, alerta de ponto cego, GNV e demais equipamentos não explicitamente confirmados deve ser registrada após verificação.
 
+### 2.1.1. Comportamento documentado no manual oficial (linha 2024)
+
+**VEH-MAN-01 · 09/12/2026 · Portas, vidros, porta-malas, luzes, painel e sensores de ré.** O proprietário reconfirmou nesta data que o carro é um Cronos 1.3 2024 manual. Atributos:
+
+- Evidência **CONFIRMADO** para o que o manual oficial diz, e **DESCONHECIDO** para esta unidade enquanto não houver as observações listadas abaixo. O manual cobre a linha inteira e marca muitos itens como "se equipado" ou "para versões/mercados".
+- Trabalho **EM PESQUISA**.
+- Escopo **SUGERIDO**: usar estes dados para ajustar o veículo virtual e os contratos.
+
+**Fonte e método.**
+
+- Manual de Uso e Manutenção do Cronos, edição `2024_2024`, baixado do servidor oficial da Fiat ([PDF](https://servicos.fiat.com.br/content/dam/fiat/products/handbooks/359/2024/handbook-cronos-2024_2024.pdf)). SHA-256 `77ad674f…`. O PDF fica fora do repositório.
+- O texto foi extraído com `pdftotext -raw`, e as passagens foram localizadas por busca e lidas na íntegra.
+- A edição `2023_2024` (`d95ca717…`) tem o mesmo texto, salvo um trecho sobre a partida do motor.
+- As páginas citadas são as impressas no manual.
+
+| Sistema | O que o manual diz | O que muda para o Cronos OS |
+|---|---|---|
+| Destravar pela chave | Por padrão, um toque destrava as quatro portas. Com a opção "Destrav. remot." ligada, um toque abre só a porta do motorista e dois toques abrem as quatro. A opção fica no menu "Portas e Travas" do computador de bordo, "para versões/mercados onde previsto" (pp. B-6, C-10) | Abrir só a porta do motorista é provavelmente uma **configuração do BCM**, não uma mudança de hardware. Falta ver se o menu aparece neste carro |
+| Menu "Portas e Travas" | "Fechamento aut. portas" (trava com o carro em movimento), "Desbloq. portas saída" (destrava a porta aberta para sair; a do motorista é a "tranca mestre"), "Luzes ao trancar", "Buzina ao trancar", "Destrav. remot." e "Passive Entry" (se equipado) (p. C-10) | Estas são as opções que o veículo virtual pode oferecer, marcadas como documentadas e não confirmadas |
+| Travamento automático | Com todas as portas fechadas, trava a cerca de 20 km/h (função "Autoclose") (p. B-13) | O simulador precisa de uma velocidade para reproduzir isso |
+| Botão central e LED | O botão no centro do painel trava e destrava. O LED fica aceso se alguma porta estiver destravada ou aberta, só nos 2 minutos após a chave ir para STOP (p. B-13) | É um indicador agregado para o carro inteiro, não um por porta |
+| Travar com porta aberta | O travamento pela chave pode ser ativado com o porta-malas e/ou portas abertas (p. B-14) | Não rejeitar comando por porta aberta sem confirmação no carro |
+| Porta aberta no painel | Um único símbolo: "uma ou mais portas" não estão fechadas. Com o carro em movimento, há aviso sonoro. O capô e o porta-malas têm símbolos próprios (pp. C-21, C-22) | **Risco para o contrato:** o painel original não mostra qual porta está aberta. Não se sabe se a rede informa cada porta. O contrato por porta pode ter de aceitar uma fonte só agregada |
+| Travamento de emergência | Sem bateria, cada porta é travada à mão; a do motorista tem cilindro de chave (pp. B-14, B-15) | Nenhuma |
+| Vidros | Elétricos, com os traseiros "se equipado". Os botões têm toque único ("contínuo automático") e antiesmagamento. Funcionam em MAR e por cerca de 1 min após STOP; abrir uma porta dianteira encerra esse tempo. O motorista bloqueia os vidros traseiros (pp. B-52, B-53) | O manual não fala em sensor de posição do vidro: a posição continua **DESCONHECIDA** |
+| Porta-malas | A trava é elétrica e se desativa com o carro em movimento. Abre pelo botão na tampa quando destravado, ou com dois toques na chave. Há símbolo de porta-malas aberto (pp. B-56, B-57, C-22) | Estado aberto/fechado documentado no painel; a origem do sinal é **DESCONHECIDA** |
+| Luzes | DRL com ignição em MAR. A DRL apaga quando a seta é acionada. Faróis automáticos por "sensor crepuscular" nas versões equipadas. O atraso para apagar os faróis é configurável em 0, 30, 60 ou 90 s (menu do painel ou Uconnect), e o Follow me home vai de 30 a 210 s (pp. B-29 a B-31) | **PROVÁVEL:** o "sensor de luminosidade" do inventário (2.1) é o sensor crepuscular dos faróis automáticos |
+| Painel (Trip) | Trip A e Trip B com distância, consumo médio e tempo de viagem. "Autonomia" e "Consumo instantâneo" não podem ser zerados (pp. C-10, C-11) | São estes os dados de viagem que o painel original calcula. Não se sabe se estão disponíveis na rede |
+| Sensores de ré | Apito cada vez mais rápido, contínuo abaixo de cerca de 30 cm. Inibidos acima de 11 km/h. Só o obstáculo mais próximo conta. A tela do painel mostra um arco por área só com a opção "Sinal acústico e display" do menu de configurações da **Uconnect**. Durante o apito, **a Uconnect abaixa o próprio volume** (pp. E-21 a E-23) | Ao retirar a Uconnect, a nova central precisa abaixar o volume da mídia durante o apito. Também fica em aberto onde a opção do display passa a ser ajustada |
+| Outras configurações | O manual remete "todas as outras possíveis regulagens" ao suplemento da Uconnect (p. C-10) | O suplemento da Uconnect ainda não foi lido. Ele mostra quais menus somem com a troca da central |
+
+O manual não fala em ângulo de esterçamento. A disponibilidade desse dado continua **DESCONHECIDA**.
+
+**Observações a fazer no carro.** Todas com o carro parado e sem ferramentas. Fotos das telas ajudam.
+
+1. No menu do painel (computador de bordo), há a opção "Portas e Travas"? Quais itens aparecem? Em especial "Destrav. remot." e "Fechamento aut. portas".
+2. A chave é de lâmina com controle remoto ou eletrônica (Passive Entry, abrir sem apertar botão)?
+3. Os vidros traseiros são elétricos? Todos têm toque único?
+4. O comando de luzes tem a posição "AUTO"?
+5. Com o carro ligado e parado, abrir uma porta de cada vez: o painel indica qual porta está aberta ou só "porta aberta"?
+6. No menu de configurações da Uconnect, quais opções existem sobre portas, luzes e sensores de estacionamento?
+
+**Próxima ação.** Com as respostas, ajustar o veículo virtual: cada comportamento documentado e não confirmado entra como opção que se liga e desliga. Ler também o suplemento da Uconnect. Depois disso, o OS-006 (painel de desenvolvimento) já nasce com os controles certos.
+
 ### 2.2. Identificação pendente
 
 - Versão comercial, ano-modelo e códigos dos módulos.
