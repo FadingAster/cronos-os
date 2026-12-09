@@ -43,7 +43,7 @@ Atributos:
   - Os botões ficam desabilitados sem conexão e com um comando pendente.
   - Os botões são `Rectangle` com `TapHandler` e papel de acessibilidade `Button`, porque o módulo QML Qt Quick Controls não está instalado no WSL. Sem 3D, animação ou acabamento visual.
 
-**Testes.** `tst_portasclient` roda contra o `cronos-core` real, com leitura a cada 100 ms, prazo de 300 ms e prazo de comando de 800 a 1000 ms. Passaram 12 de 12 (10 casos, mais a preparação e o encerramento). As duas suítes passaram 5 de 5 vezes seguidas.
+**Testes.** `tst_portasclient` roda contra o `cronos-core` real, com leitura a cada 100 ms, prazo de 300 ms e prazo de comando de 800 a 1000 ms. Passaram 14 de 14 (12 casos, mais a preparação e o encerramento). As duas suítes passaram 5 de 5 vezes seguidas.
 
 | Caso | Resultado |
 |---|---|
@@ -52,6 +52,8 @@ Atributos:
 | Travar e destravar | Pendente logo após o pedido, sem antecipar a trava; um segundo pedido durante o pendente é ignorado; Confirmado e trava atualizada nos dois sentidos |
 | Condição insegura | Rejeitado com `unsafe_condition`; as portas continuam travadas |
 | Fonte indisponível | Portas desconhecidas com a fonte informada, conexão mantida; comando rejeitado com `unavailable`; ao voltar a fonte, o estado guardado reaparece |
+| Travamento automático (09/12) | Com a leitura periódica em 60 s: velocidade negativa recusada; 15 km/h não trava; 25 km/h trava as quatro, e a tela recebe a mudança pelo `Changed` |
+| Chave (09/12) | Destravar abre as quatro por padrão. Com `SetDriverOnlyUnlock(true)`, o primeiro toque abre só a dianteira esquerda e o segundo abre as quatro |
 | Core ausente | Sem conexão, portas desconhecidas; comando rejeitado na HMI com `sem_conexao` |
 | Core sem `--veiculo-virtual` | Sem veículo; comando rejeitado na HMI com `sem_veiculo`; `Simulator1` não existe |
 | Core encerrado e reiniciado | Sem conexão, sem o estado anterior; depois Conectado com o estado do novo Core |
@@ -77,7 +79,7 @@ O executável `cronos-hmi` também abriu na QPA offscreen com o Core em `--veicu
 | `qml/Main.qml` | `553bfae3…` |
 | `qml/PainelUptime.qml` | `e8e89dc5…` |
 | `qml/PainelPortas.qml` | `166a68b9…` |
-| `testes/tst_portasclient.cpp` | `ffd78fb5…` |
+| `testes/tst_portasclient.cpp` | `4d68d3e5…` |
 
 **Limitações.**
 

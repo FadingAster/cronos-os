@@ -79,9 +79,14 @@ Antes do OS-006, o proprietário pediu uma pesquisa sobre os sistemas do carro. 
 
 Próximos passos, nesta ordem:
 
-1. As observações do proprietário no carro, listadas no VEH-MAN-01.
+1. As observações do proprietário no carro, listadas no VEH-MAN-01. Feitas em parte em 09/12 (VEH-OBS-01). Faltam o menu "Portas e Travas" do painel e os menus da Uconnect.
 2. O suplemento da Uconnect.
-3. O ajuste do veículo virtual, com os comportamentos documentados como opções.
+3. O ajuste do veículo virtual. **Feito em 09/12**:
+   - velocidade e travamento automático a 20 km/h;
+   - botões da chave;
+   - opção "destravar só o motorista", desligada por padrão.
+
+   Os testes passaram no WSL: 14 do `cargo` e 12 casos do QtTest, em 5 de 5 rodadas. Ver o [Core](../projects/os/core/README.md#portas-e-travas-do-veículo-virtual).
 4. O OS-006, o painel de desenvolvimento sobre `org.cronos.Simulator1`.
 
 ---

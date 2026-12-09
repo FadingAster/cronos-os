@@ -168,6 +168,42 @@ private slots:
         QCOMPARE(coluna(cliente, "trava"), todas("locked"));
     }
 
+    void travamentoAutomatico()
+    {
+        // Leitura periódica de 60 s: o travamento automático chega pelo sinal Changed.
+        iniciarCore({m_virtual});
+        PortasClient cliente(QDBusConnection::sessionBus(), 60000, 300, 1000);
+        QTRY_COMPARE_WITH_TIMEOUT(cliente.conexao(), PortasClient::Conectado, 3000);
+        cliente.destravar();
+        QTRY_COMPARE_WITH_TIMEOUT(coluna(cliente, "trava"), todas("unlocked"), 2000);
+
+        QVERIFY(!simular("SetSpeed", {-1.0})); // velocidade inválida é recusada
+        QVERIFY(simular("SetSpeed", {15.0}));
+        QTest::qWait(200);
+        QCOMPARE(coluna(cliente, "trava"), todas("unlocked"));
+        QVERIFY(simular("SetSpeed", {25.0}));
+        QTRY_COMPARE_WITH_TIMEOUT(coluna(cliente, "trava"), todas("locked"), 2000);
+    }
+
+    void chaveDestravaSoOMotorista()
+    {
+        iniciarCore({m_virtual});
+        PortasClient cliente(QDBusConnection::sessionBus(), 100, 300, 1000);
+        QTRY_COMPARE_WITH_TIMEOUT(cliente.conexao(), PortasClient::Conectado, 3000);
+
+        QVERIFY(simular("PressKeyUnlock", {})); // padrão: destrava as quatro
+        QTRY_COMPARE_WITH_TIMEOUT(coluna(cliente, "trava"), todas("unlocked"), 2000);
+        QVERIFY(simular("PressKeyLock", {}));
+        QTRY_COMPARE_WITH_TIMEOUT(coluna(cliente, "trava"), todas("locked"), 2000);
+
+        QVERIFY(simular("SetDriverOnlyUnlock", {true}));
+        QVERIFY(simular("PressKeyUnlock", {}));
+        QTRY_COMPARE_WITH_TIMEOUT(coluna(cliente, "trava"),
+                                  (QStringList{"unlocked", "locked", "locked", "locked"}), 2000);
+        QVERIFY(simular("PressKeyUnlock", {}));
+        QTRY_COMPARE_WITH_TIMEOUT(coluna(cliente, "trava"), todas("unlocked"), 2000);
+    }
+
     void coreAusente()
     {
         PortasClient cliente(QDBusConnection::sessionBus(), 100, 300, 1000);

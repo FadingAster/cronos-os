@@ -29,7 +29,7 @@ Um único executável, `cronos-core`, dividido em pastas por responsabilidade, c
 | `/org/cronos/Core/Doors` · `org.cronos.Doors1` | `ReadDoors()` | `→ a(s id, s status, s open, s lock, s source, x observed_at_unix_ms)` |
 | | `Lock()` e `Unlock()` | `→ (s result, s reason)` |
 | | sinal `Changed` | `a(sssssx)`, no mesmo formato de `ReadDoors` |
-| `/org/cronos/Core/Simulator` · `org.cronos.Simulator1` | `SetDoorOpen(s door, b open)`, `SetAvailable(b available)`, `SetSafeCondition(b confirmed)` | sem retorno; porta desconhecida → `InvalidArgs` |
+| `/org/cronos/Core/Simulator` · `org.cronos.Simulator1` | `SetDoorOpen(s door, b open)`, `SetAvailable(b available)`, `SetSafeCondition(b confirmed)`, `SetSpeed(d kmh)`, `SetDriverOnlyUnlock(b enabled)`, `PressKeyLock()`, `PressKeyUnlock()` | sem retorno; porta desconhecida ou velocidade negativa ou não finita → `InvalidArgs` |
 
 - **Portas:** `door.front_left`, `door.front_right`, `door.rear_left` e `door.rear_right`, sempre nesta ordem.
 - **Campos:**
@@ -45,16 +45,23 @@ Um único executável, `cronos-core`, dividido em pastas por responsabilidade, c
   - O comando vale para as quatro portas. A trava é informada por porta, porque a granularidade física do travamento do Cronos é **DESCONHECIDA**.
 - **Notificação:** `Changed` sai só quando o estado observado muda (abertura, trava ou disponibilidade). Comando rejeitado não emite sinal.
 - **Veículo virtual:**
-  - O estado inicial é fixo: fonte disponível, condição segura confirmada, portas fechadas e travadas.
+  - O estado inicial é fixo: fonte disponível, condição segura confirmada, carro parado, portas fechadas e travadas, destravamento só do motorista desligado.
+  - Desde 09/12/2026, o veículo virtual segue o manual e o relato do proprietário ([VEH-MAN-01 e VEH-OBS-01](../../../docs/VEHICLE.md#211-comportamento-documentado-no-manual-oficial-linha-2024)):
+    - **Travamento automático:** quando a velocidade passa de abaixo de 20 km/h para 20 km/h ou mais, com as quatro portas fechadas, todas travam. Acontece uma vez por passagem: quem destravar com o carro andando só vê nova trava depois que a velocidade cair e subir de novo.
+    - **Botões da chave:**
+      - Travar trava as quatro, mesmo com porta aberta.
+      - Destravar abre as quatro. Com `SetDriverOnlyUnlock(true)`, o primeiro toque abre só a dianteira esquerda (motorista) e o seguinte abre as quatro. Não há janela de tempo entre os toques (comentário `shortcut` no código).
+      - A chave é ação física: não passa pela regra dos comandos e funciona mesmo com a fonte de leitura indisponível.
+    - **`Lock` e `Unlock` do Cronos OS** equivalem ao botão central do painel: sempre as quatro portas, sem depender da opção da chave.
   - Com a fonte indisponível, a leitura vem desconhecida. Quando a fonte volta, a leitura mostra de novo o estado guardado.
   - `Simulator1` só existe com `--veiculo-virtual`. Ele serve aos testes e ao futuro painel de desenvolvimento (OS-006).
 
 **Resultados.**
 
-- **`cargo test`:** 9 testes passam:
+- **`cargo test`:** 14 testes passam:
   - 2 do uptime, que só mudaram de arquivo;
   - 2 do domínio: identificadores e regra dos comandos;
-  - 5 do veículo virtual: estado inicial, portas independentes, travar e destravar, fonte indisponível e condição insegura.
+  - 10 do veículo virtual: estado inicial, portas independentes, travar e destravar, fonte indisponível, condição insegura, travamento a 20 km/h, porta aberta impedindo o travamento automático, chave no padrão, chave só do motorista e chave com a fonte indisponível.
 - **`dbus-send`** no barramento isolado:
   - sem a opção, `ReadDoors` respondeu `org.freedesktop.DBus.Error.UnknownObject` e `ReadUptime` continuou disponível;
   - com a opção, saíram a leitura inicial, `SetDoorOpen` aceito, `door.trunk` recusado com `InvalidArgs`, `Unlock` confirmado, `Lock` rejeitado com `unsafe_condition` e depois com `unavailable`, e a leitura indisponível com `unknown` e instante 0;
@@ -76,11 +83,11 @@ Um único executável, `cronos-core`, dividido em pastas por responsabilidade, c
 | `src/main.rs` | `9fd44846…` |
 | `src/system.rs` | `f37a0cc8…` |
 | `src/vehicle.rs` | `68b64b7d…` |
-| `src/adapters/virtual_vehicle.rs` | `5e65557e…` |
+| `src/adapters/virtual_vehicle.rs` | `9e5e4d1e…` |
 | `src/ipc/mod.rs` | `375a14ae…` |
 | `src/ipc/system.rs` | `11883dca…` |
 | `src/ipc/doors.rs` | `affb7e38…` |
-| `src/ipc/simulator.rs` | `c51b04c0…` |
+| `src/ipc/simulator.rs` | `d88767b9…` |
 
 ## Serviço D-Bus do marco 0.1
 

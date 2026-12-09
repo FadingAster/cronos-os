@@ -58,6 +58,15 @@
   - **Comandos só no modo simulação:** o objeto `Doors1` só existe com `cronos-core --veiculo-virtual`. Alternativa: servir sempre o objeto, com tudo indisponível fora da simulação.
   - **Mudanças de teste por `org.cronos.Simulator1`**, servido só nesse modo. Também serve ao OS-006. Alternativa: arquivo de cenário na inicialização, que não permite mudanças durante o teste.
   - **Pendente:** prazo de validade no próprio comando. Hoje, um comando que expira na HMI ainda pode ser executado se o Core travado voltar. A tela não mostra sucesso nesse caso.
+- **Veículo virtual segundo o manual e o relato do proprietário.** Base: [VEH-MAN-01 e VEH-OBS-01](VEHICLE.md#211-comportamento-documentado-no-manual-oficial-linha-2024). Detalhes no [Core](../projects/os/core/README.md#portas-e-travas-do-veículo-virtual).
+  - **APROVADO pelo proprietário:**
+    - travamento automático a 20 km/h como padrão;
+    - opção "destravar só o motorista" criada e desligada por padrão, como no carro hoje.
+  - **PROPOSTO nesta sessão:**
+    - **A opção vale só para os botões da chave**, como diz o manual. `Unlock` do Cronos OS continua destravando as quatro, como o botão central do painel. Alternativa: fazer a tela seguir a mesma opção.
+    - **O travamento automático acontece uma vez por passagem pelos 20 km/h** e não acontece com porta aberta. Alternativa: travar de novo enquanto o carro estiver acima de 20 km/h. O comportamento real do carro depois de destravar em movimento é **DESCONHECIDO**.
+    - **Sem janela de tempo entre os dois toques da chave.** O tempo real é desconhecido e fica como `shortcut` no código.
+    - **O valor de 20 km/h é fixo no código.** O carro não oferece ajuste desse valor no menu. Alternativa: tornar o valor ajustável no simulador.
 
 O restante deste documento é histórico, exceto as seções do modelo 3D e dos plugins de agente de 07 e 08/12/2026, trazidas da `main` local, que seguem vigentes. Decisões conflitantes de Flutter na HMI e reaproveitamento Uconnect foram superadas; testes e fontes continuam válidos no escopo original.
 
