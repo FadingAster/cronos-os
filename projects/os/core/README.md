@@ -77,6 +77,7 @@ Um único executável, `cronos-core`, dividido em pastas por responsabilidade, c
 
 - Um comando que expira na HMI ainda pode ser executado depois, se o Core estava travado e voltar. O teste `prazoEsgotadoSemSucessoFalso` mostra esse caso. A HMI não informa sucesso, e o estado aparece pela leitura. Antes de qualquer atuação real, vale avaliar um prazo de validade no próprio comando.
 - O IPC usa o veículo virtual diretamente (comentário `shortcut` em `ipc/doors.rs`). Um trait de adaptador entra com o primeiro adaptador real.
+- **Ordem das chamadas não garantida.** O zbus 4.0.1 despacha cada chamada recebida numa tarefa própria (`src/connection/mod.rs` do crate, linhas 1013 a 1019). Duas chamadas seguidas do mesmo cliente podem, em tese, ser executadas fora de ordem. Isso foi achado na leitura do código, em 09/12/2026, e nunca apareceu nos testes. Os clientes de hoje evitam o caso: a HMI manda um comando por vez, e o painel de desenvolvimento põe as alterações em fila. Antes de comandos reais, decidir se a ordem deve ser garantida no Core.
 - Política do barramento, permissões e autorização dos comandos continuam pendentes, como no 0.1.
 
 **Arquivos (SHA-256).** Versão do OS-006. Antes dele, `virtual_vehicle.rs` era `9e5e4d1e…` e `simulator.rs` era `d88767b9…`.

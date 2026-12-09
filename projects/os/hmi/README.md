@@ -13,7 +13,7 @@ HMI embarcada em Qt Quick/QML e Qt Quick 3D, com Qt D-Bus e C++ mínimo; Core Ru
 
 O ensaio inclui método, capturas, medições indicativas e pendências. [Ensaio do mestre no Qt Quick 3D](ensaios/quick3d-mestre/README.md)
 
-**OS-HMI-03 · 09/12/2026 · Painel de desenvolvimento (OS-006).** Executável separado, `cronos-painel-dev`, que mostra o estado real do veículo virtual e altera portas, fonte de leitura, condição segura, velocidade e chave. A HMI do produto não ganhou controles de teste. Os 6 casos de teste passaram no WSL. Falta a revisão do proprietário. [Aplicação Qt](app/README.md#os-hmi-03--09122026--painel-de-desenvolvimento-os-006)
+**OS-HMI-03 · 09/12/2026 · Painel de desenvolvimento (OS-006).** Executável separado, `cronos-painel-dev`, que mostra o estado real do veículo virtual e altera portas, fonte de leitura, condição segura, velocidade e chave. Usa o Qt Quick Controls, instalado no WSL com autorização do proprietário. A HMI do produto não ganhou controles de teste. Os 7 casos de teste passaram no WSL. Falta a revisão do proprietário. [Aplicação Qt](app/README.md#os-hmi-03--09122026--painel-de-desenvolvimento-os-006)
 
 **OS-HMI-02 · 09/12/2026 · Portas do veículo virtual (OS-005).** Na janela de testes, um painel lê as quatro portas no Core e pede para travar ou destravar. O selo SIMULAÇÃO fica visível. O painel mostra pendência, confirmação, rejeição e falta de conexão, e não antecipa resultado. Os 10 casos de teste passaram no WSL. Falta executar no AGL e a revisão do proprietário. A implementação foi autorizada pela prioridade de 09/12 do [roadmap](../../../docs/ROADMAP.md). [Aplicação Qt](app/README.md#os-hmi-02--09122026--portas-do-veículo-virtual)
 

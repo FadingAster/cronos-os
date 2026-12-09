@@ -111,6 +111,24 @@ private slots:
         QTRY_VERIFY_WITH_TIMEOUT(cliente.erro().isEmpty(), 2000); // a seguinte aceita limpa o erro
     }
 
+    void alteracoesEmSequenciaRapida()
+    {
+        // Como o controle deslizante: 61 velocidades seguidas, sem esperar resposta. Devem ser
+        // aplicadas na ordem; a última vale e a passagem pelos 20 km/h trava as portas.
+        iniciarCore({"--veiculo-virtual"});
+        SimuladorClient cliente(QDBusConnection::sessionBus(), 60000, 300);
+        QTRY_COMPARE_WITH_TIMEOUT(cliente.conexao(), SimuladorClient::Conectado, 3000);
+        cliente.chaveDestravar();
+        for (int kmh = 0; kmh <= 60; ++kmh)
+            cliente.definirVelocidade(kmh);
+        QTRY_COMPARE_WITH_TIMEOUT(cliente.velocidade(), 60.0, 3000);
+        QCOMPARE(coluna(cliente, "trava"), todas("locked"));
+        for (int kmh = 60; kmh >= 0; --kmh)
+            cliente.definirVelocidade(kmh);
+        QTRY_COMPARE_WITH_TIMEOUT(cliente.velocidade(), 0.0, 3000);
+        QVERIFY(cliente.erro().isEmpty());
+    }
+
     void mudancaPorOutroCliente()
     {
         // O comando da HMI chega ao painel pelo sinal Changed, sem esperar a leitura de 60 s.

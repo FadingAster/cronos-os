@@ -59,13 +59,26 @@ void SimuladorClient::alterar(const char *metodo, const QVariantList &argumentos
     QDBusMessage chamada = QDBusMessage::createMethodCall(servico, caminho, interfaceSimulador,
                                                           QString::fromLatin1(metodo));
     chamada.setArguments(argumentos);
-    auto *espera = new QDBusPendingCallWatcher(m_barramento.asyncCall(chamada, m_prazoMs), this);
+    m_fila.enqueue(chamada);
+    if (m_fila.size() == 1)
+        enviar();
+}
+
+// Uma alteração por vez, na ordem pedida: o zbus 4 despacha cada chamada numa tarefa
+// própria, e várias seguidas (o controle deslizante da velocidade) podem chegar fora de ordem.
+void SimuladorClient::enviar()
+{
+    auto *espera = new QDBusPendingCallWatcher(m_barramento.asyncCall(m_fila.head(), m_prazoMs), this);
     connect(espera, &QDBusPendingCallWatcher::finished, this, [this](QDBusPendingCallWatcher *w) {
         w->deleteLater();
         const QDBusMessage resposta = w->reply();
         m_erro = resposta.type() == QDBusMessage::ReplyMessage ? QString() : resposta.errorMessage();
         emit erroMudou();
-        consultar(); // velocidade e opções não geram sinal; o painel relê
+        m_fila.dequeue();
+        if (!m_fila.isEmpty())
+            enviar();
+        else
+            consultar(); // velocidade e opções não geram sinal; o painel relê
     });
 }
 

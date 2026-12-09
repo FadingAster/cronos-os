@@ -1,16 +1,20 @@
 import QtQuick
-import QtQuick.Window
+import QtQuick.Controls.Material
 import CronosDev
 
 // Painel de desenvolvimento (OS-006): altera o veículo virtual e injeta falhas pelo
 // org.cronos.Simulator1. Mostra o estado real do simulador; a HMI mostra o que ela lê.
-Window {
+// Os controles exibem só o estado lido: o clique pede a mudança, e a leitura seguinte a mostra.
+ApplicationWindow {
     id: janela
     width: 640
     height: 720
     visible: true
     title: "Cronos OS · painel de desenvolvimento"
-    color: "#211933"
+    Material.theme: Material.Dark
+    Material.background: "#211933"
+    Material.accent: "#F2B705"
+    Material.primary: "#7835D5"
 
     readonly property var nomes: ({
         "door.front_left": "Dianteira esquerda",
@@ -28,59 +32,40 @@ Window {
         }
     }
 
-    component Botao: Rectangle {
-        id: botao
-        property string texto
-        property bool ativo // estado ligado, para os botões de opção
-        signal acionado
-
-        width: 140
-        height: 44
-        radius: 8
-        color: ativo ? "#F2B705" : "#7835D5"
-        Accessible.role: Accessible.Button
-        Accessible.name: texto
-        Accessible.onPressAction: acionado()
-
-        Text {
-            anchors.centerIn: parent
-            text: botao.texto
-            color: botao.ativo ? "#211933" : "white"
-            font.pixelSize: 16
-        }
-        TapHandler {
-            onTapped: botao.acionado()
-        }
+    // Interruptor que não muda sozinho: pede a mudança e espera a leitura.
+    component Opcao: Switch {
+        property bool ligado
+        signal pedir(bool ligar)
+        checkable: false
+        checked: ligado
+        onClicked: pedir(!ligado)
     }
 
-    component Rotulo: Text {
-        color: "white"
-        font.pixelSize: 16
+    component Rotulo: Label {
         width: 180
-        height: 44
+        height: 48
         verticalAlignment: Text.AlignVCenter
+        font.pixelSize: 16
     }
 
-    component Secao: Text {
-        color: "#F2B705"
+    component Secao: Label {
+        color: Material.accent
         font.pixelSize: 18
         font.bold: true
-        topPadding: 12
+        topPadding: 8
     }
 
     Column {
         anchors.fill: parent
         anchors.margins: 24
-        spacing: 8
+        spacing: 4
 
-        Text {
+        Label {
             text: "Veículo virtual · estado real"
-            color: "white"
             font.pixelSize: 24
         }
-        Text {
+        Label {
             text: janela.textoConexao()
-            color: "white"
             opacity: 0.6
             font.pixelSize: 16
         }
@@ -88,7 +73,7 @@ Window {
         // Sem conexão não há estado: os controles somem em vez de mostrar valores falsos.
         Column {
             visible: Simulador.conexao === Simulador.Conectado
-            spacing: 8
+            spacing: 4
 
             Secao { text: "Portas" }
             Repeater {
@@ -102,59 +87,65 @@ Window {
                         text: (aberta ? "Aberta" : "Fechada") + " · "
                               + (modelData.trava === "locked" ? "travada" : "destravada")
                     }
-                    Botao {
-                        texto: aberta ? "Fechar" : "Abrir"
-                        onAcionado: Simulador.abrirPorta(modelData.id, !aberta)
+                    Button {
+                        width: 140
+                        text: aberta ? "Fechar" : "Abrir"
+                        onClicked: Simulador.abrirPorta(modelData.id, !aberta)
                     }
                 }
             }
 
             Secao { text: "Falhas" }
             Row {
-                spacing: 12
-                Rotulo { text: "Fonte de leitura"; width: 130 }
-                Botao {
-                    texto: Simulador.disponivel ? "Disponível" : "Indisponível"
-                    ativo: !Simulador.disponivel
-                    onAcionado: Simulador.definirDisponivel(!Simulador.disponivel)
+                spacing: 24
+                Opcao {
+                    text: "Fonte de leitura disponível"
+                    ligado: Simulador.disponivel
+                    onPedir: ligar => Simulador.definirDisponivel(ligar)
                 }
-                Rotulo { text: "Condição segura"; width: 130 }
-                Botao {
-                    texto: Simulador.condicaoSegura ? "Confirmada" : "Não confirmada"
-                    ativo: !Simulador.condicaoSegura
-                    onAcionado: Simulador.definirCondicaoSegura(!Simulador.condicaoSegura)
+                Opcao {
+                    text: "Condição segura"
+                    ligado: Simulador.condicaoSegura
+                    onPedir: ligar => Simulador.definirCondicaoSegura(ligar)
                 }
             }
 
-            Secao { text: "Velocidade: " + Simulador.velocidade.toFixed(0) + " km/h (trava a 20)" }
+            Secao { text: "Velocidade · trava ao passar de 20 km/h" }
             Row {
-                spacing: 8
-                Repeater {
-                    model: [0, 10, 19, 20, 30, 60]
-                    Botao {
-                        required property int modelData
-                        width: 88
-                        texto: modelData + " km/h"
-                        ativo: Simulador.velocidade === modelData
-                        onAcionado: Simulador.definirVelocidade(modelData)
-                    }
+                spacing: 12
+                Slider {
+                    id: velocidade
+                    width: 400
+                    from: 0
+                    to: 160
+                    stepSize: 1
+                    snapMode: Slider.SnapAlways
+                    value: Simulador.velocidade
+                    Accessible.name: "Velocidade"
+                    onMoved: Simulador.definirVelocidade(value)
+                }
+                SpinBox {
+                    from: 0
+                    to: 160
+                    value: Math.round(Simulador.velocidade)
+                    Accessible.name: "Velocidade em km/h"
+                    onValueModified: Simulador.definirVelocidade(value)
                 }
             }
 
             Secao { text: "Chave" }
             Row {
                 spacing: 12
-                Botao { texto: "Travar"; onAcionado: Simulador.chaveTravar() }
-                Botao { texto: "Destravar"; onAcionado: Simulador.chaveDestravar() }
-                Rotulo { text: "Só o motorista"; width: 136 }
-                Botao {
-                    texto: Simulador.soMotorista ? "Ligado" : "Desligado"
-                    ativo: Simulador.soMotorista
-                    onAcionado: Simulador.definirSoMotorista(!Simulador.soMotorista)
+                Button { width: 120; text: "Travar"; onClicked: Simulador.chaveTravar() }
+                Button { width: 120; text: "Destravar"; onClicked: Simulador.chaveDestravar() }
+                Opcao {
+                    text: "Destravar só o motorista"
+                    ligado: Simulador.soMotorista
+                    onPedir: ligar => Simulador.definirSoMotorista(ligar)
                 }
             }
 
-            Text {
+            Label {
                 width: janela.width - 48
                 text: Simulador.erro ? "Recusado pelo Core: " + Simulador.erro : " "
                 color: "#FF8A80"

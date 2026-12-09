@@ -65,7 +65,7 @@ A primeira versão estável exige funções essenciais aprovadas, testes de regr
 | OS-003 | **EM TESTE**: veículo virtual em memória e determinístico, com controle por `org.cronos.Simulator1` | 5 testes do `cargo` |
 | OS-004 | **EM TESTE**: quatro portas, travar/destravar confirmado ou rejeitado | 2 testes do `cargo` e o `dbus-send` |
 | OS-005 | **EM TESTE**: cliente Qt D-Bus e painel QML provisório | 10 casos do QtTest, passaram 5 de 5 vezes; [capturas](../projects/os/hmi/app/README.md#os-hmi-02--09122026--portas-do-veículo-virtual) |
-| OS-006 | **EM TESTE**: painel de desenvolvimento `cronos-painel-dev`, separado da HMI, sobre `Simulator1` (com o novo `ReadState`) | 6 casos do QtTest, passaram 5 de 5 vezes; [capturas](../projects/os/hmi/app/README.md#os-hmi-03--09122026--painel-de-desenvolvimento-os-006) |
+| OS-006 | **EM TESTE**: painel de desenvolvimento `cronos-painel-dev`, separado da HMI, sobre `Simulator1` (com o novo `ReadState`) | 7 casos do QtTest, passaram 5 de 5 vezes; interação com o mouse conferida na tela do WSLg; [capturas](../projects/os/hmi/app/README.md#os-hmi-03--09122026--painel-de-desenvolvimento-os-006) |
 
 O ciclo do aceite foi demonstrado no WSL: solicitação → validação → execução simulada → confirmação e sinal → atualização da tela. Falha e sucesso aparecem separados. A regressão do uptime passou. Para declarar validado faltam a revisão do proprietário e a execução no AGL (fase 08). Limitação conhecida: um comando que expira na HMI ainda pode ser executado depois, se o Core estava travado e voltar; a tela não mostra sucesso nesse caso. Detalhes no [Core](../projects/os/core/README.md#portas-e-travas-do-veículo-virtual).
 

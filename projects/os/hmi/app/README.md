@@ -38,27 +38,36 @@ Atributos:
   - lê `ReadState` a cada 1 s, com prazo de 500 ms;
   - relê depois de cada alteração e a cada sinal `Doors1.Changed`, para ver na hora o que a HMI comandou;
   - uma leitura pedida durante outra fica marcada e sai assim que a anterior termina, para não mostrar um estado anterior à mudança;
+  - **alterações em fila, uma por vez, na ordem pedida.** O zbus 4.0.1 despacha cada chamada recebida numa tarefa própria (`src/connection/mod.rs`, linhas 1013 a 1019, "Will spawn a task for dispatch"). Por isso a ordem de chamadas seguidas não é garantida no Core. Nos testes nunca se viu troca de ordem; a fila evita o risco com o controle deslizante, que manda dezenas de velocidades por segundo;
   - estados da conexão iguais aos da HMI: Aguardando, Conectado, Sem veículo e Sem conexão.
-- **Alterações:** abrir e fechar cada porta, fonte de leitura disponível ou indisponível, condição segura confirmada ou não, velocidade (0, 10, 19, 20, 30 e 60 km/h), botões da chave e a opção "só o motorista".
+- **Alterações:** abrir e fechar cada porta, fonte de leitura disponível ou indisponível, condição segura confirmada ou não, velocidade de 0 a 160 km/h, botões da chave e a opção "destravar só o motorista".
   - Se o Core recusar a alteração, a mensagem dele aparece em vermelho. A alteração aceita seguinte apaga o erro.
 - **Falhas que o painel injeta:** fonte indisponível e condição segura não confirmada. Core travado ou encerrado continua só nos testes automáticos (SIGSTOP e encerramento do processo).
-- **`PainelDev.qml`:** sem conexão os controles somem, em vez de mostrar valores que o painel não leu. Os botões seguem o padrão do `PainelPortas.qml` (`Rectangle`, `TapHandler` e papel `Button`).
+- **`PainelDev.qml`,** com o Qt Quick Controls no estilo Material escuro:
+  - botões para portas e chave; interruptores para fonte, condição segura e opção do motorista; controle deslizante e campo numérico para a velocidade;
+  - os interruptores não mudam sozinhos ao clique (`checkable: false`): pedem a mudança e mostram só o que a leitura trouxer. O controle deslizante manda a velocidade enquanto é arrastado;
+  - sem conexão os controles somem, em vez de mostrar valores que o painel não leu.
+- **Histórico.** A primeira versão (commit `7fb5284`) usava botões próprios e seis velocidades fixas, porque o Qt Quick Controls não estava instalado. O proprietário autorizou a instalação no mesmo dia, e o painel passou a usar os controles prontos.
 
-**Testes.** `tst_simuladorclient` roda contra o `cronos-core` real, com leitura a cada 100 ms ou 60 s e prazo de 300 ms. Passaram 8 de 8 (6 casos, mais a preparação e o encerramento). As três suítes passaram 5 de 5 vezes seguidas, e a compilação saiu sem warnings.
+**Ambiente.** Instalados no Ubuntu 24.04 do WSL em 09/12/2026, com autorização do proprietário: `qml6-module-qtquick-controls` e `qml6-module-qtquick-templates`, versão `6.4.2+dfsg-4build3`, licença LGPL-3 ou GPL-2, como o restante do Qt. Comando: `apt-get install --no-install-recommends` com a versão fixada. O segundo pacote não vem como dependência do primeiro, mas sem ele o `ApplicationWindow` não carrega ("plugin qtquicktemplates2plugin not found").
+
+**Testes.** `tst_simuladorclient` roda contra o `cronos-core` real, com leitura a cada 100 ms ou 60 s e prazo de 300 ms. Passaram 9 de 9 (7 casos, mais a preparação e o encerramento). As três suítes passaram 5 de 5 vezes seguidas, e a compilação saiu sem warnings.
 
 | Caso | Resultado |
 |---|---|
 | Estado inicial | Conectado; quatro portas na ordem do contrato, fechadas e travadas; fonte disponível, condição segura, 0 km/h, opção desligada; sem erro |
 | Alterações | Com a leitura periódica em 60 s: chave destrava; 25 km/h trava as quatro; opção e condição segura mudam; com a fonte indisponível, o painel ainda mostra a porta traseira esquerda aberta |
 | Alteração recusada | -1 km/h e `door.trunk` mostram a mensagem do Core; a velocidade continua 0; a alteração seguinte, aceita, apaga o erro |
+| Sequência rápida | 61 velocidades de 0 a 60 sem esperar resposta, depois de 60 a 0: a última vale nos dois sentidos, e a passagem pelos 20 km/h trava as quatro |
 | Mudança por outro cliente | `Doors1.Unlock` feito por fora aparece no painel pelo sinal, sem esperar a leitura de 60 s |
 | Core sem `--veiculo-virtual` | Sem veículo, sem portas; alteração recusada |
 | Core ausente e depois iniciado | Sem conexão, sem portas; depois Conectado com o estado inicial |
 
-**Capturas.** Feitas com a QPA offscreen e o renderizador software, por um programa de rascunho que carrega o mesmo `dev/PainelDev.qml`:
+**Capturas.** Programas de rascunho carregam o mesmo `dev/PainelDev.qml`. As duas primeiras usam a tela do WSLg (QPA `xcb`, OpenGL do Mesa). Na QPA offscreen o Qt cai no renderizador software, que não desenha as sombras do Material: os botões ficam sem fundo e os interruptores sem a bolinha.
 
 - [porta traseira esquerda aberta, chave destravou, 20 km/h sem travar (porta aberta), fonte indisponível, opção ligada e velocidade -5 recusada](capturas/painel-dev.png);
-- [Core sem `--veiculo-virtual`](capturas/painel-dev-sem-veiculo.png).
+- [interação simulada com o mouse](capturas/painel-dev-interacao.png): depois de a chave destravar, um clique no interruptor da fonte a deixou indisponível, e o arraste do controle deslizante levou a 91 km/h e travou as quatro portas, sem erro;
+- [Core sem `--veiculo-virtual`](capturas/painel-dev-sem-veiculo.png), na QPA offscreen.
 
 O `cronos-painel-dev` e o `cronos-hmi` também abriram na QPA offscreen com o Core em `--veiculo-virtual` e ficaram 3 s abertos, sem mensagens do QML.
 
@@ -68,15 +77,15 @@ O `cronos-painel-dev` e o `cronos-hmi` também abriram na QPA offscreen com o Co
 |---|---|
 | `CMakeLists.txt` | `02aebb90…` |
 | `dev/main.cpp` | `f681cd61…` |
-| `dev/simuladorclient.cpp` | `d8d86c05…` |
-| `dev/simuladorclient.h` | `c2800261…` |
-| `dev/PainelDev.qml` | `98374a1a…` |
-| `testes/tst_simuladorclient.cpp` | `3e12ad81…` |
+| `dev/simuladorclient.cpp` | `385500f7…` |
+| `dev/simuladorclient.h` | `77bd8e08…` |
+| `dev/PainelDev.qml` | `d55323a7…` |
+| `testes/tst_simuladorclient.cpp` | `d4b55402…` |
 
 **Limitações.**
 
-- As velocidades são fixas, porque o módulo Qt Quick Controls (com o controle deslizante) não está instalado no WSL. Outras velocidades passam por `dbus-send`.
 - O painel só altera; não grava nem repete cenários.
+- Precisa do Qt Quick Controls. A HMI do produto não depende dele.
 - Não rodou no AGL. Se ele deve ir para a imagem de bancada é uma decisão em aberto.
 
 **Próximo passo.** Revisão do proprietário do OS-002 ao OS-006.
@@ -102,7 +111,7 @@ Atributos:
   - O comando nunca muda o estado exibido. Depois da resposta, a HMI faz uma leitura nova. Não há repetição automática.
 - **`PainelPortas.qml`:** selo SIMULAÇÃO quando a fonte é `simulator`, estado da conexão, quatro portas, botões Travar e Destravar e o resultado do comando.
   - Os botões ficam desabilitados sem conexão e com um comando pendente.
-  - Os botões são `Rectangle` com `TapHandler` e papel de acessibilidade `Button`, porque o módulo QML Qt Quick Controls não está instalado no WSL. Sem 3D, animação ou acabamento visual.
+  - Os botões são `Rectangle` com `TapHandler` e papel de acessibilidade `Button`, porque o módulo QML Qt Quick Controls não estava instalado no WSL. Ele foi instalado depois, para o painel de desenvolvimento (OS-HMI-03); esta tela de testes continuou como estava. Sem 3D, animação ou acabamento visual.
 
 **Testes.** `tst_portasclient` roda contra o `cronos-core` real, com leitura a cada 100 ms, prazo de 300 ms e prazo de comando de 800 a 1000 ms. Passaram 14 de 14 (12 casos, mais a preparação e o encerramento). As duas suítes passaram 5 de 5 vezes seguidas.
 

@@ -3,6 +3,7 @@
 #include <QDBusConnection>
 #include <QDBusMessage>
 #include <QObject>
+#include <QQueue>
 #include <QTimer>
 #include <QVariantList>
 
@@ -53,6 +54,7 @@ private slots:
 
 private:
     void alterar(const char *metodo, const QVariantList &argumentos);
+    void enviar();
     void ler(Conexao conexao, const QDBusMessage &resposta);
 
     QDBusConnection m_barramento;
@@ -60,6 +62,7 @@ private:
     int m_prazoMs;
     bool m_pendente = false;
     bool m_releitura = false;
+    QQueue<QDBusMessage> m_fila; // alterações pendentes; a primeira é a que está no Core
     Conexao m_conexao = Aguardando;
     QVariantList m_portas;
     bool m_disponivel = false;
